@@ -14,7 +14,7 @@ With `MEDIA_PUBLICATION_ENABLED=true`, all exposed image/video/motion/cover URLs
 - Motion must stay on its owning image for every provider including generic fallback. Unknown/incomplete dynamic layouts fail instead of still-only success.
 - Media publication is outside provider retry/fallback. A signing capacity failure must not retry parsing or change provider preference.
 - GET/HEAD `/api/v1/media/{resource_id}?exp=...&sig=...` authenticate via a reusable URL capability. Full GET is 200; Range is ignored; upstream partial responses are rejected. HEAD never fabricates length.
-- Separate media host/type policy from XHS page acquisition: preserve the existing page allowlist. Every media hop uses public DNS checks, pinned vetted IPs, original Host/TLS identity, and raw signed targets. Bounded numbered media namespaces are explicit in `media_policy.py`; lookalikes and private IPs fail closed.
+- Separate media host/type policy from XHS page acquisition: preserve the existing page allowlist. Every media hop uses public DNS checks, pinned vetted IPs, original Host/TLS identity, and raw signed targets. Only internal `platform="douyin"` accepts arbitrary media domain names after `public_http_parts`; other platforms retain the existing allowlists, including unknown's original union. This applies to provider normalization, publication and every retrieval redirect. IP literals and unsafe DNS remain rejected; Douyin domain acceptance does not prove ownership or file readability.
 - Pull-based httpcore 1.0.8 transport has no background response queue. One disconnect watcher covers queue/connect/preflight/stream; cancellation closes and awaits the source before releasing admission. Independent download time/byte/rate/queue limits apply.
 - Only 410 `MEDIA_TICKET_EXPIRED`/`MEDIA_TICKET_GONE` permits one client reparse. Other errors are distinguished using status plus `X-Media-Error-Code`/`X-Request-ID`. Streaming failures interrupt the connection, never append JSON.
 - `url_expires_at` describes the VPS credential, not source validity. `verification=not_checked` and parse-cache metadata retain distinct meanings. Never log capability IDs, signed URLs, raw providers or secrets.
@@ -103,7 +103,7 @@ Success response invariants:
 - Cache expiry describes only this service's result cache and never promises CDN availability.
 - The legacy route accepts only Xiaohongshu and retains the 24-hex `note_id` schema and public messages. The unified route auto-detects the platform and accepts either a 24-hex Xiaohongshu ID or an 18-20 digit Douyin ID; both routes build fresh caller metadata from the same internal result.
 - A Douyin static image work preserves every upstream image slot in order, assigns one-based indexes, returns `videos=[]` and `cover=null`, and rejects a missing slot or motion-bearing slot instead of returning a partial result.
-- A Douyin normal video returns one positively identified MP4 and an optional independent cover. Candidate URL, dimensions, codec, quality, duration, and size come from one selected variant; an exact, independently evidenced CDN host is required.
+- A Douyin normal video returns one positively identified MP4 and an optional independent cover. Candidate URL, dimensions, codec, quality, duration, and size come from one selected variant; the unified provider path accepts arbitrary media domain names under the shared URL/public-DNS/content checks. Isolated native acquisition retains its exact CDN rules.
 - A Xiaohongshu mobile image note requires exact `noteData.data.noteData` with outer `hasError is False` and matching `noteId`. `SelectedNote(payload, mobile)` keeps the source layout through adapter normalization; the compatibility `select_note()` still returns the payload. Malformed desktop state cannot be rescued by unrelated shadow mobile data.
 - Mobile normalization accepts only positively complete `type="normal"` image slots in original order. Prefer `H5_DTL`, then a direct image URL that is not a known `H5_PRV` preview. Reject missing/malformed slots and preview-only results instead of returning a partial list. A motion-bearing slot must additionally supply a supported MP4 selected with the shared desktop master/backup and metadata rules; attach it as that image's `live_video`, never as a top-level video or a static-only success. Motion without a supported pair remains `UNSUPPORTED_CONTENT`. Mobile normal video remains unsupported; desktop behavior is unchanged.
 
@@ -164,6 +164,9 @@ Sanitized diagnosis and release scope are recorded in
 
 | Condition | HTTP / code |
 | --- | --- |
+| Douyin media with a new domain, including cover/avatar or redirect | Accepted by host policy; URL, public-DNS, content and resource checks still apply |
+| Off-list media domain for Xiaohongshu, Bilibili or unknown | `403 MEDIA_SOURCE_FORBIDDEN` |
+| Malformed media URL / unsafe media DNS | `400 MEDIA_SOURCE_INVALID` / `403 MEDIA_SOURCE_FORBIDDEN` on the media route |
 | Malformed JSON/body or forbidden field | `400 INVALID_REQUEST` |
 | Unsupported platform/URL, credentials/IP/whitespace/control characters, unsafe DNS or redirect | `400 INVALID_URL` |
 | Missing, wrong, or non-ASCII API key | `401 UNAUTHORIZED` |
@@ -189,9 +192,11 @@ Every application and framework error uses `ParseError`. Nginx-generated 413/502
 
 - Good: either supported platform returns every ordered body image or one selected normal-video MP4; Xiaohongshu Live Photo MP4 stays nested on its owning image; a repeated call can return a cache hit with a new request ID; the same Xiaohongshu URL can share internal work across both routes without sharing caller metadata.
 - Base: ordinary image items omit `live_video`; optional title, dimensions, codec, quality, duration, size, URL expiry, and normal-video cover may be `null`. `verification` remains `not_checked` because runtime parsing does not download media.
-- Bad: a declared/equivalent Live Photo without positive MP4 evidence, a Douyin image slot carrying motion, an unknown CDN host, a private/multicast DNS answer, a login/challenge page with HTTP 200, an unrelated detail response, or partial image slots must fail closed.
+- Bad: a declared/equivalent Live Photo without positive MP4 evidence, a Douyin image slot carrying motion, an off-list CDN host on an allowlisted platform, a private/multicast DNS answer, a login/challenge page with HTTP 200, an unrelated detail response, or partial image slots must fail closed.
 
 ### 6. Tests Required
+
+- Douyin host isolation: arbitrary image/video/cover/avatar domains normalize, publish and retrieve with credentials; cross-domain redirects work. The same off-list origins remain rejected for Xiaohongshu, Bilibili and unknown, including publication and retrieval redirects. Unsafe URL/private DNS and unsupported MIME/magic still fail; image-motion pairing and atomic capacity remain intact.
 
 - Contract: runtime OpenAPI and checked-in `docs/openapi.json` accept the request, ordinary-image, Live Photo, normal-video, error, and health examples; `ImageMedia.live_video` remains a structured optional field with `additionalProperties=false`; unexpected response fields fail.
 - Unified contract: both routes use the same request and envelope; the legacy route keeps 24-hex IDs and Xiaohongshu wording; the unified route accepts decimal Douyin IDs and neutral wording; cross-route Xiaohongshu work shares cache/admission/rate budgets while platform cache identities stay isolated.
@@ -206,6 +211,10 @@ Every application and framework error uses `ParseError`. Nginx-generated 413/502
 - Deployment: `docker compose config --quiet`; build/non-root start/health on an available daemon; a read-only root must pair bounded writable `/tmp` and `/home/app` tmpfs mounts with the image's HOME/XDG paths, and `/home/app` remains owned by runtime UID/GID 10001 with mode 0700. Real probes use only user-authorized URLs and redacted output. Header checks select at most two representative files and, when Live Photos exist, cover one still plus one nested motion MP4.
 
 ### 7. Wrong vs Correct
+
+Wrong: remove shared URL validation, delete the old Douyin patterns used by unknown, or let unknown inherit the Douyin exemption.
+
+Correct: call `public_http_parts(raw_url, media=True)` first and return its result early only when `platform == "douyin"`; retain all other platform branches and per-hop transport/content checks.
 
 Wrong: validate the initial host and let the HTTP client follow redirects or resolve again internally.
 

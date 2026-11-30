@@ -128,7 +128,7 @@ def test_byte_capacity_and_invalid_last_slot_leave_no_partial_records():
     assert not tickets.records and tickets.bytes == 0
     tickets = MediaTickets(settings())
     invalid = replace(
-        note(), images=(*note().images, InternalImage("https://evil.test/a", None, None, 2))
+        note(), images=(*note().images, InternalImage("https://127.0.0.1/a", None, None, 2))
     )
     with pytest.raises(AppError):
         tickets.publish(invalid, "douyin")
@@ -170,11 +170,23 @@ def test_separate_media_namespaces(url, platform, kind):
     validate_media_url(url, platform, kind)
 
 
+@pytest.mark.parametrize("platform", ["xiaohongshu", "bilibili", "unknown"])
+@pytest.mark.parametrize("kind", ["image", "video"])
+@pytest.mark.parametrize(
+    "url", ["https://media.example/a", "https://p26-sign.douyinpic.com.evil.test/a"]
+)
+def test_arbitrary_media_domains_are_allowed_only_for_douyin(platform, kind, url):
+    assert validate_media_url(url, "douyin", kind).hostname == urlsplit(url).hostname
+    with pytest.raises(AppError, match="MEDIA_SOURCE_FORBIDDEN"):
+        validate_media_url(url, platform, kind)
+
+
 @pytest.mark.parametrize(
     "url",
     [
-        "https://p26-sign.douyinpic.com.evil.test/a",
         "https://127.0.0.1/a",
+        "https://[::1]/a",
+        "file:///private/a",
         "https://user@p26-sign.douyinpic.com/a",
         "https://p26-sign.douyinpic.com:444/a",
         "https://p26-sign.douyinpic.com/a#fragment",
@@ -241,6 +253,29 @@ def test_redirect_stays_server_side_and_every_target_is_validated():
     client, _, publication = client_with(bad)
     assert client.get(publication.note.images[0].url).status_code == 400
     assert len(bad.calls) == 1
+
+
+def test_xiaohongshu_publication_and_redirect_keep_their_host_policy():
+    config = settings()
+    app = create_app(config)
+    original = replace(
+        note(),
+        images=(InternalImage("https://sns-web-i10.rednotecdn.com/a", None, None, 1),),
+    )
+    arbitrary = replace(original, images=(InternalImage("https://media.example/a", None, None, 1),))
+    with pytest.raises(AppError, match="MEDIA_SOURCE_FORBIDDEN"):
+        app.state.media_tickets.publish(arbitrary, "xiaohongshu")
+    assert not app.state.media_tickets.records
+    publication = app.state.media_tickets.publish(original, "xiaohongshu")
+    http = FakeHTTP([response(), (302, [(b"location", b"https://media.example/a")], [])])
+    app.state.media_service = MediaService(config, http)
+    client = TestClient(app)
+    url = publication.note.images[0].url
+    assert client.get(url).content == PNG
+    result = client.get(url)
+    assert result.status_code == 403
+    assert result.headers["x-media-error-code"] == "MEDIA_SOURCE_FORBIDDEN"
+    assert [call[1] for call in http.calls] == [original.images[0].url] * 2
 
 
 def test_media_logs_do_not_include_capability_path_query_or_source(caplog):

@@ -50,6 +50,9 @@ def public_http_parts(raw_url: str, *, media: bool = False) -> SplitResult:
 
 def validate_media_url(raw_url: str, platform: str, kind: MediaKind) -> SplitResult:
     parts = public_http_parts(raw_url, media=True)
+    # Douyin providers rotate media domains; transport still checks every public IP/hop.
+    if platform == "douyin":
+        return parts
     host = parts.hostname or ""
     xhs = normalize_media_url(raw_url, kind=kind) is not None
     douyin_image = re.fullmatch(r"p[0-9]+(?:-pc)?-sign\.douyinpic\.com", host) is not None

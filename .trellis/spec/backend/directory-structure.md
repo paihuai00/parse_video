@@ -22,7 +22,7 @@ deploy/                   # additive deployment examples
 - `ParseService` composes limits, cache, in-flight work, the client, and parser functions.
 - `parser/url_rules.py` owns upstream page URL and DNS rules.
 - `parser/media.py` owns CDN URL and media selection rules.
-- XHS parsing retains its exact CDN rules. The separate media relay uses explicit platform/type namespaces in `services/media_policy.py`; a new CDN family is never implicitly trusted.
+- XHS parsing retains its exact CDN rules. In `services/media_policy.py`, only internal `platform="douyin"` bypasses media-host matching after shared URL validation. XHS, Bilibili and unknown retain their existing platform/type namespaces; unknown still needs the old Douyin patterns. Public DNS, pinned transport and media-content checks remain separate and mandatory.
 - A video candidate needs positive MP4 evidence from its format, MIME type, or path; an
   otherwise ambiguous stream is not labeled as MP4.
 - Internal parsed results are frozen dataclasses. Pydantic models are used at the HTTP boundary.

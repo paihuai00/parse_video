@@ -23,9 +23,11 @@ Unified `data.platform` is `xhs|douyin|bilibili|unknown`. The image/video union 
 `note_id` is nullable when no explicit provider identity is available (no fabricated
 IDs). Legacy XHS IDs remain required 24-hex strings. Preserve title, description
 and author name. Avatars from the existing platform image policy are included in the
-same atomic media publication; unknown/invalid optional avatars are omitted without
-failing the work. No raw provider payload, music URL or nested CDN URL is exposed;
-audio retrieval is outside this implementation.
+same atomic media publication; avatars rejected by that policy are omitted without
+failing the work. Douyin avatars accept arbitrary domain names under the shared URL
+syntax rules, so a previously omitted off-list avatar can now consume a media
+record. No raw provider payload, music URL or nested CDN URL is exposed; audio
+retrieval is outside this implementation.
 Optional rendition dimensions, codec and duration stay unknown unless evidenced.
 
 When `MEDIA_PUBLICATION_ENABLED=true`, both parse routes directly rewrite
@@ -132,9 +134,17 @@ or enable client direct-CDN fallback. Restart loses mappings and requires one re
 The Node error-report/mail service remains untouched; retire its old ifphp parse
 route only after old-client compatibility review.
 
-Media namespaces are intentionally bounded: existing XHS host/type rules; Douyin
-numbered signed-image/CDN-video namespaces plus exact playback entrypoints; Bilibili
-video CDN subdomains and exact `i0/i1/i2.hdslb.com` image hosts. These are controlled
-compatibility rules, not evidence every hostname/rendition is reachable from the VPS.
-Unsupported CDN families fail closed and require evidenced additions, not arbitrary
-domain suffix expansion.
+Only media carrying internal `platform="douyin"` skips the media-host allowlist.
+Images, videos, motion clips, covers, avatars and every redirect destination may
+use arbitrary domain names. URL syntax/standard ports, IP-literal rejection,
+public-only DNS, vetted-IP connections, TLS, response MIME/magic and transfer
+budgets still apply. This permits requests to provider-selected public origins;
+it does not prove ownership, reachability or supported content at those origins.
+
+XHS acquisition and media host/type rules remain unchanged. Bilibili retains its
+video CDN namespace and exact `i0/i1/i2.hdslb.com` image hosts. Generic `unknown`
+retains the original union of bounded platform media namespaces, including the
+old numbered Douyin image/video hosts and exact playback entrypoints; it does not
+inherit Douyin's arbitrary-host policy. Share-link platform detection and fixed
+provider endpoints are unchanged. Legacy native Douyin acquisition is isolated
+and retains its own rules.

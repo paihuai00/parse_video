@@ -309,3 +309,36 @@ Confirmed f9dd538 API container rebuilt at 2026-11-06 13:36:56 UTC and remains r
 ### Next Steps
 
 - 跟踪小程序仓库11-27-unified-vps-release-acceptance验收任务，发布和线上操作仍需相应授权。
+
+
+## Session 12: 抖音媒体取消域名白名单并隔离其他平台
+
+**Date**: 2026-11-30
+**Task**: 抖音媒体取消域名白名单并隔离其他平台
+**Branch**: `main`
+
+### Summary
+
+Implemented approved Douyin-only arbitrary media domains after shared URL validation. Preserved Xiaohongshu, Bilibili, unknown policies and network/content protections. Task archived with no commit.
+
+### Main Changes
+
+- Added a Douyin-only bypass in shared media policy and regression coverage for all media roles, publication, GET/HEAD, cross-host redirects, and platform isolation.
+- Updated media policy documentation/specs; preserved unrelated output/.
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] 506 tests passed; Ruff format/lint, mypy, compileall, OpenAPI JSON and diff whitespace checks passed; independent review found no issues.
+- [OK] Authorized sample via repaired local API: parse 200; complete MP4 4844792 bytes and JPEG cover 17560 bytes, both 200 with magic and Content-Length verified.
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- Deploy separately when authorized, then verify VPS egress and production media retrieval. No Git writes or deployment performed.

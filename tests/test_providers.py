@@ -117,7 +117,7 @@ async def test_all_douyin_sources_preserve_motion_metadata(provider):
                     "images": [IMAGE, IMAGE.replace("image", "other")],
                     "live_photo": [{"image": IMAGE, "video": VIDEO}, None],
                     "desc": "description",
-                    "author": {"name": "author", "avatar": "https://untrusted.example/private"},
+                    "author": {"name": "author", "avatar": "https://avatars.example/avatar"},
                 }
             )
         ]
@@ -128,14 +128,73 @@ async def test_all_douyin_sources_preserve_motion_metadata(provider):
     assert result.kind == "image" and len(result.images) == 2
     assert result.images[0].live_video.url == VIDEO and result.images[1].live_video is None
     assert result.desc == "description" and result.author_name == "author"
-    assert result.author_avatar is None
+    assert result.author_avatar.url == "https://avatars.example/avatar"
 
 
 async def test_ambiguous_video_url_requires_bounded_positive_mp4_probe():
-    url = VIDEO.replace("motion.mp4", "play")
+    url = VIDEO.replace("v11-weba.douyinvod.com/motion.mp4", "videos.example/play")
     http = FakeHTTP([response(MP4, b"application/octet-stream")])
     result = await ProviderAdapter(config(), "douyin", http).normalize({"url": url}, DOUYIN)
     assert result.videos[0].url == url and http.closed == 1
+
+
+@pytest.mark.parametrize("kind", ["image", "video"])
+async def test_douyin_arbitrary_domains_normalize_publish_and_relay_all_media(kind):
+    from fastapi.testclient import TestClient
+
+    from app.api.media_routes import MediaService
+    from app.main import create_app
+    from tests.test_media_proxy import PNG, resolve, settings
+
+    avatar = "https://avatars.example/avatar.png"
+    image = "https://images.example/still.png?sig=one%2Btwo+z&sig=2"
+    video = "https://videos.example/video.mp4"
+    cover = "https://covers.example/cover.png"
+    data = {"type": kind, "author": {"avatar": avatar}}
+    if kind == "video":
+        data.update(url=video, cover=cover)
+    else:
+        data.update(images=[image], live_photo=[{"image": image, "video": video}])
+    provider_http = FakeHTTP([payload(data)])
+    result = await ProviderAdapter(config(), "douyin", provider_http).parse(DOUYIN, Deadline(2))
+    assert len(provider_http.calls) == 1
+    relay_config = settings()
+    app = create_app(relay_config)
+    publication = app.state.media_tickets.publish(result, "douyin")
+    if kind == "video":
+        media = [(publication.note.videos[0].url, video, MP4, b"video/mp4")]
+        media.append((publication.note.cover.url, cover, PNG, b"image/png"))
+    else:
+        slot = publication.note.images[0]
+        media = [(slot.url, image, PNG, b"image/png")]
+        media.append((slot.live_video.url, video, MP4, b"video/mp4"))
+    media.append((publication.note.author_avatar.url, avatar, PNG, b"image/png"))
+    client = TestClient(app)
+    for published, original, body, mime in media:
+        record = resolve(app.state.media_tickets, published)
+        assert record.url == original and record.platform == "douyin"
+        redirected = original.replace(urlsplit(original).netloc, "redirected.example")
+        http = FakeHTTP(
+            [
+                (302, [(b"location", redirected.encode())], []),
+                response(body, mime),
+                response(body, mime),
+            ]
+        )
+        app.state.media_service = MediaService(relay_config, http)
+        downloaded = client.get(published)
+        assert downloaded.status_code == 200 and downloaded.content == body
+        head = client.head(published)
+        assert head.status_code == 200 and not head.content
+        assert head.headers["content-length"] == str(len(body))
+        assert [call[1] for call in http.calls] == [original, redirected, original]
+
+
+async def test_douyin_still_omits_syntactically_invalid_optional_avatar():
+    result = await ProviderAdapter(config(), "douyin").normalize(
+        {"url": VIDEO, "author": {"avatar": "https://127.0.0.1/avatar.png"}}, DOUYIN
+    )
+    assert result.author_avatar is None
 
 
 @pytest.mark.parametrize(
