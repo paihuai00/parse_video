@@ -55,6 +55,24 @@ def _url(value: object) -> str:
     return ""
 
 
+def _align_compact_motion(images: list[str], motion: list[object]) -> list[object]:
+    """Restore omitted slots using exact still-image URLs when supplied."""
+    aligned: list[object] = [None] * len(images)
+    for index, item in enumerate(motion):
+        if item is None:
+            continue
+        cover = item.get("image") if isinstance(item, dict) else None
+        if cover:
+            matches = [slot for slot, image in enumerate(images) if image == cover]
+            if len(matches) != 1:
+                raise AppError("UNSUPPORTED_CONTENT", 422)
+            index = matches[0]
+        if aligned[index] is not None:
+            raise AppError("UNSUPPORTED_CONTENT", 422)
+        aligned[index] = item
+    return aligned
+
+
 class ProviderAdapter:
     def __init__(self, settings: Settings, platform: str, http: SafeHTTP | None = None) -> None:
         self.settings, self.platform = settings, platform
@@ -172,6 +190,8 @@ class ProviderAdapter:
             raise AppError("UNSUPPORTED_CONTENT", 422)
         if _text(data.get("type")).lower() == "live" and not any(motion):
             raise AppError("UNSUPPORTED_CONTENT", 422)
+        if self.platform == "douyin" and 0 < len(motion) < len(images):
+            motion = _align_compact_motion(images, motion)
         slots: list[InternalImage] = []
         for i, image in enumerate(images):
             validate_media_url(image, self.platform, "image")

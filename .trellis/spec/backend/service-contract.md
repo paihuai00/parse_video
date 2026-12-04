@@ -12,6 +12,7 @@ With `MEDIA_PUBLICATION_ENABLED=true`, all exposed image/video/motion/cover URLs
 
 - Unified results have explicit `platform=xhs|douyin|bilibili|unknown`, nullable unverified provider `note_id`, title/desc/author name. Optional avatars that pass the existing media image policy are atomically proxied; unsupported avatars are omitted. Audio is not exposed. Legacy XHS IDs remain strict.
 - Motion must stay on its owning image for every provider including generic fallback. Unknown/incomplete dynamic layouts fail instead of still-only success.
+- A nonempty Douyin `live_photo` or `livePhotos` list shorter than `images` may omit static slots. Assign each entry with a cover to the unique still image with the same full URL, including its query. Keep existing positions for coverless entries and full-length lists. Reject unknown or ambiguous covers and assignments that collide.
 - Media publication is outside provider retry/fallback. A signing capacity failure must not retry parsing or change provider preference.
 - GET/HEAD `/api/v1/media/{resource_id}?exp=...&sig=...` authenticate via a reusable URL capability. Full GET is 200; Range is ignored; upstream partial responses are rejected. HEAD never fabricates length.
 - Separate media host/type policy from XHS page acquisition: preserve the existing page allowlist. Every media hop uses public DNS checks, pinned vetted IPs, original Host/TLS identity, and raw signed targets. Only internal `platform="douyin"` accepts arbitrary media domain names after `public_http_parts`; other platforms retain the existing allowlists, including unknown's original union. This applies to provider normalization, publication and every retrieval redirect. IP literals and unsafe DNS remain rejected; Douyin domain acceptance does not prove ownership or file readability.
@@ -173,7 +174,8 @@ Sanitized diagnosis and release scope are recorded in
 | Explicit missing note evidence | `404 NOTE_NOT_FOUND` |
 | Unknown route / wrong method | `404 ROUTE_NOT_FOUND` / `405 METHOD_NOT_ALLOWED` |
 | Body over the HTTP input limit | `413 INPUT_TOO_LARGE` |
-| Live broadcast, unsupported work type, unrelated mixed media, or Douyin motion image | `422 UNSUPPORTED_CONTENT` |
+| Live broadcast, unsupported work type, unrelated mixed media, or motion image on the isolated native Douyin path | `422 UNSUPPORTED_CONTENT` |
+| Unknown or ambiguous cover or a slot collision in a compact Douyin provider motion list | Reject that provider payload with `UNSUPPORTED_CONTENT` and continue through the existing provider chain |
 | Mobile Xiaohongshu video or motion without a supported paired MP4 | `422 UNSUPPORTED_CONTENT`; never return a still-only result |
 | Mobile missing/malformed image slot or no supported detail image | `502 MEDIA_NOT_FOUND`; never skip the slot |
 | Desktop declared/equivalent Live Photo missing a valid still or supported MP4 | `502 MEDIA_NOT_FOUND`; never return partial static-only success |
@@ -192,11 +194,12 @@ Every application and framework error uses `ParseError`. Nginx-generated 413/502
 
 - Good: either supported platform returns every ordered body image or one selected normal-video MP4; Xiaohongshu Live Photo MP4 stays nested on its owning image; a repeated call can return a cache hit with a new request ID; the same Xiaohongshu URL can share internal work across both routes without sharing caller metadata.
 - Base: ordinary image items omit `live_video`; optional title, dimensions, codec, quality, duration, size, URL expiry, and normal-video cover may be `null`. `verification` remains `not_checked` because runtime parsing does not download media.
-- Bad: a declared/equivalent Live Photo without positive MP4 evidence, a Douyin image slot carrying motion, an off-list CDN host on an allowlisted platform, a private/multicast DNS answer, a login/challenge page with HTTP 200, an unrelated detail response, or partial image slots must fail closed.
+- Bad: a declared/equivalent Live Photo without positive MP4 evidence, motion on the isolated native Douyin path, an off-list CDN host on an allowlisted platform, a private/multicast DNS answer, a login/challenge page with HTTP 200, an unrelated detail response, or partial image slots must fail closed.
 
 ### 6. Tests Required
 
 - Douyin host isolation: arbitrary image/video/cover/avatar domains normalize, publish and retrieve with credentials; cross-domain redirects work. The same off-list origins remain rejected for Xiaohongshu, Bilibili and unknown, including publication and retrieval redirects. Unsafe URL/private DNS and unsupported MIME/magic still fail; image-motion pairing and atomic capacity remain intact.
+- Douyin compact motion: test two still URLs with the same path and distinct signed queries. A single motion entry for the second URL attaches only to image 2, with both stills preserved. Test coverless and full-length data, unmatched or duplicate covers, colliding assignments, and another platform's positional behavior.
 
 - Contract: runtime OpenAPI and checked-in `docs/openapi.json` accept the request, ordinary-image, Live Photo, normal-video, error, and health examples; `ImageMedia.live_video` remains a structured optional field with `additionalProperties=false`; unexpected response fields fail.
 - Unified contract: both routes use the same request and envelope; the legacy route keeps 24-hex IDs and Xiaohongshu wording; the unified route accepts decimal Douyin IDs and neutral wording; cross-route Xiaohongshu work shares cache/admission/rate budgets while platform cache identities stay isolated.

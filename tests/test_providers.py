@@ -18,6 +18,7 @@ from app.parser.providers import ProviderAdapter
 from tests.test_media_proxy import IMAGE, MP4, VIDEO, FakeHTTP, response
 
 DOUYIN = "https://v.douyin.com/synthetic/"
+SECOND_IMAGE = IMAGE.replace("x=2", "x=3")
 
 
 @pytest.fixture(autouse=True)
@@ -129,6 +130,73 @@ async def test_all_douyin_sources_preserve_motion_metadata(provider):
     assert result.images[0].live_video.url == VIDEO and result.images[1].live_video is None
     assert result.desc == "description" and result.author_name == "author"
     assert result.author_avatar.url == "https://avatars.example/avatar"
+
+
+@pytest.mark.parametrize("field", ["live_photo", "livePhotos"])
+async def test_douyin_compact_motion_uses_exact_cover_url(field):
+    result = await ProviderAdapter(config(), "douyin").normalize(
+        {
+            "type": "live",
+            "images": [IMAGE, SECOND_IMAGE],
+            field: [{"image": SECOND_IMAGE, "video": VIDEO}],
+        },
+        DOUYIN,
+    )
+    assert result.kind == "image" and not result.videos
+    assert [image.url for image in result.images] == [IMAGE, SECOND_IMAGE]
+    assert [image.index for image in result.images] == [1, 2]
+    assert result.images[0].live_video is None
+    assert result.images[1].live_video.url == VIDEO
+
+
+async def test_douyin_compact_motion_without_cover_keeps_original_position():
+    result = await ProviderAdapter(config(), "douyin").normalize(
+        {"type": "live", "images": [IMAGE, SECOND_IMAGE], "live_photo": [{"video": VIDEO}]},
+        DOUYIN,
+    )
+    assert result.images[0].live_video.url == VIDEO
+    assert result.images[1].live_video is None
+
+
+@pytest.mark.parametrize(
+    "platform,images,motion",
+    [
+        pytest.param(
+            "douyin", [IMAGE, IMAGE], [{"image": IMAGE, "video": VIDEO}], id="duplicate-cover"
+        ),
+        pytest.param(
+            "douyin",
+            [IMAGE, SECOND_IMAGE],
+            [{"image": IMAGE.replace("x=2", "x=4"), "video": VIDEO}],
+            id="unknown-cover",
+        ),
+        pytest.param(
+            "douyin",
+            [IMAGE, SECOND_IMAGE, IMAGE.replace("x=2", "x=4")],
+            [{"image": SECOND_IMAGE, "video": VIDEO}, {"video": VIDEO}],
+            id="same-slot",
+        ),
+        pytest.param(
+            "douyin",
+            [IMAGE, SECOND_IMAGE],
+            [{"image": SECOND_IMAGE, "video": VIDEO}, None],
+            id="full-list-keeps-positions",
+        ),
+        pytest.param(
+            "unknown",
+            [IMAGE, SECOND_IMAGE],
+            [{"image": SECOND_IMAGE, "video": VIDEO}],
+            id="other-platform-keeps-positions",
+        ),
+    ],
+)
+async def test_motion_cover_does_not_override_an_ambiguous_or_positional_slot(
+    platform, images, motion
+):
+    with pytest.raises(AppError, match="UNSUPPORTED_CONTENT"):
+        await ProviderAdapter(config(), platform).normalize(
+            {"type": "live", "images": images, "live_photo": motion}, DOUYIN
+        )
 
 
 async def test_ambiguous_video_url_requires_bounded_positive_mp4_probe():
