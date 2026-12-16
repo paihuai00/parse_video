@@ -65,8 +65,27 @@ class Settings:
     media_rate_limit_per_minute: int = 120
     provider_max_json_bytes: int = 1024 * 1024
     ifphp_api_key: str = ""
+    slow_parse_seconds: float = 5.0
+    slow_first_response_seconds: float = 5.0
+    slow_stall_seconds: float = 10.0
+    slow_media_seconds: float = 30.0
+    telemetry_sample_rate: float = 0.01
+    telemetry_titles: bool = True
 
     def __post_init__(self) -> None:
+        for threshold in (
+            self.slow_parse_seconds,
+            self.slow_first_response_seconds,
+            self.slow_stall_seconds,
+            self.slow_media_seconds,
+        ):
+            if not math.isfinite(threshold) or threshold <= 0:
+                raise RuntimeError("slow observation thresholds must be positive and finite")
+        if (
+            not math.isfinite(self.telemetry_sample_rate)
+            or not 0 <= self.telemetry_sample_rate <= 1
+        ):
+            raise RuntimeError("TELEMETRY_SAMPLE_RATE must be between 0 and 1")
         parts = urlsplit(self.media_public_origin)
         if (
             parts.scheme != "https"
@@ -124,5 +143,11 @@ class Settings:
             media_max_bytes=_positive_int("MEDIA_MAX_BYTES", 200 * 1024 * 1024),
             media_rate_limit_per_minute=_positive_int("MEDIA_RATE_LIMIT_PER_MINUTE", 120),
             provider_max_json_bytes=_positive_int("PROVIDER_MAX_JSON_BYTES", 1024 * 1024),
+            slow_parse_seconds=_positive_float("SLOW_PARSE_SECONDS", 5),
+            slow_first_response_seconds=_positive_float("SLOW_FIRST_RESPONSE_SECONDS", 5),
+            slow_stall_seconds=_positive_float("SLOW_STALL_SECONDS", 10),
+            slow_media_seconds=_positive_float("SLOW_MEDIA_SECONDS", 30),
+            telemetry_sample_rate=float(os.getenv("TELEMETRY_SAMPLE_RATE", "0.01")),
+            telemetry_titles=os.getenv("TELEMETRY_TITLES", "true").lower() == "true",
             ifphp_api_key=os.getenv("IFPHP_API_KEY", ""),
         )

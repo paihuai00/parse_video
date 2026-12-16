@@ -15,6 +15,7 @@ from curl_cffi.requests import AsyncSession, Response
 from app.config import Settings
 from app.errors import AppError
 from app.parser.url_rules import note_status_redirect, parse_url, resolve_url
+from app.services.telemetry import attempt, stage
 
 TEMPORARY_STATUSES = frozenset({500, 502, 504})
 REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
@@ -104,9 +105,16 @@ class XiaohongshuClient:
             deadline.remaining()
             budget.attempts -= 1
             try:
-                return await self._fetch_once(
-                    raw_url, deadline, budget, impersonate, expected_note_id
-                )
+                with (
+                    attempt(
+                        "xhs_mobile" if impersonate == MOBILE_IMPERSONATE else "xhs_desktop",
+                        2 - budget.attempts,
+                    ),
+                    stage("xhs_fetch_read"),
+                ):
+                    return await self._fetch_once(
+                        raw_url, deadline, budget, impersonate, expected_note_id
+                    )
             except (_NoteStatusRedirect, _EmptyNoteResponse) as exc:
                 if impersonate != MOBILE_IMPERSONATE and budget.attempts:
                     impersonate = MOBILE_IMPERSONATE

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import re
 import secrets
 import time
@@ -23,6 +24,8 @@ class MediaRecord:
     platform: str
     kind: MediaKind
     expires: int
+    metadata: tuple[tuple[str, str | None], ...] = ()
+    roles: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -40,7 +43,11 @@ class MediaTickets:
 
     @staticmethod
     def size(record: MediaRecord) -> int:
-        return len(record.url.encode()) + 256
+        return (
+            len(record.url.encode())
+            + 256
+            + len(json.dumps([record.metadata, record.roles]).encode())
+        )
 
     def revoke(self, ids: tuple[str, ...]) -> None:
         for resource_id in ids:
@@ -76,7 +83,9 @@ class MediaTickets:
             raise AppError("MEDIA_TICKET_EXPIRED", 410)
         return record
 
-    def publish(self, note: InternalNote, platform: str) -> Publication:
+    def publish(
+        self, note: InternalNote, platform: str, *, metadata: dict[str, str | None] | None = None
+    ) -> Publication:
         if not self.settings.media_publication_enabled:
             return Publication(note, None)
         now = self.clock()
@@ -84,33 +93,41 @@ class MediaTickets:
         expires = int(now) + self.settings.media_ticket_ttl_seconds
         pending: dict[str, MediaRecord] = {}
         published: dict[tuple[str, MediaKind], str] = {}
+        ids: dict[tuple[str, MediaKind], str] = {}
 
-        def register(url: str, kind: MediaKind) -> str:
+        def register(url: str, kind: MediaKind, role: str) -> str:
             key = (url, kind)
             if key not in published:
                 validate_media_url(url, platform, kind)
                 resource_id = secrets.token_urlsafe(24)
-                record = MediaRecord(url, platform, kind, expires)
+                record = MediaRecord(
+                    url, platform, kind, expires, tuple((metadata or {}).items()), (role,)
+                )
+                ids[key] = resource_id
                 pending[resource_id] = record
                 published[key] = (
                     f"{self.settings.media_public_origin.rstrip('/')}/api/v1/media/"
                     f"{resource_id}?exp={expires}&sig={self._sign(resource_id, record)}"
                 )
+            else:
+                record = pending[ids[key]]
+                if role not in record.roles:
+                    pending[ids[key]] = replace(record, roles=(*record.roles, role))
             return published[key]
 
-        def video(item: InternalVideo) -> InternalVideo:
-            return replace(item, url=register(item.url, "video"))
+        def video(item: InternalVideo, role: str = "video") -> InternalVideo:
+            return replace(item, url=register(item.url, "video", role))
 
-        def cover(item: InternalCover | None) -> InternalCover | None:
-            return replace(item, url=register(item.url, "image")) if item else None
+        def cover(item: InternalCover | None, role: str = "cover") -> InternalCover | None:
+            return replace(item, url=register(item.url, "image", role)) if item else None
 
         images = tuple(
             InternalImage(
-                register(item.url, "image"),
+                register(item.url, "image", f"image:{item.index}"),
                 item.source_width,
                 item.source_height,
                 item.index,
-                video(item.live_video) if item.live_video else None,
+                video(item.live_video, f"motion:{item.index}") if item.live_video else None,
             )
             for item in note.images
         )
@@ -119,7 +136,7 @@ class MediaTickets:
             images=images,
             videos=tuple(video(item) for item in note.videos),
             cover=cover(note.cover),
-            author_avatar=cover(note.author_avatar),
+            author_avatar=cover(note.author_avatar, "avatar"),
         )
         cost = sum(self.size(record) for record in pending.values())
         if (

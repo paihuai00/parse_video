@@ -15,6 +15,7 @@ from app.parser.douyin.url_rules import douyin_cache_key, is_douyin_host, parse_
 from app.parser.media import normalize_mobile_note, normalize_note
 from app.parser.state_reader import decode_initial_state, select_note_layout
 from app.parser.url_rules import cache_key, parse_url
+from app.services.telemetry import stage
 
 Platform = Literal["xiaohongshu", "douyin", "bilibili", "unknown"]
 
@@ -39,10 +40,11 @@ class XiaohongshuAdapter:
     async def parse(self, raw_url: str, deadline: Deadline) -> InternalNote:
         page = await self.client.fetch(raw_url, deadline)
         deadline.remaining()
-        state = decode_initial_state(page.html)
-        selected = select_note_layout(state, page.note_id)
-        normalize = normalize_mobile_note if selected.mobile else normalize_note
-        note = normalize(page.note_id, selected.payload)
+        with stage("normalize"):
+            state = decode_initial_state(page.html)
+            selected = select_note_layout(state, page.note_id)
+            normalize = normalize_mobile_note if selected.mobile else normalize_note
+            note = normalize(page.note_id, selected.payload)
         deadline.remaining()
         return note
 

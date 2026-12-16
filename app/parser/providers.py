@@ -20,6 +20,8 @@ from app.parser.url_rules import resolve_public_addresses
 from app.services.media_policy import public_http_parts, validate_media_url
 from app.services.media_source import open_media_source
 from app.services.safe_http import SafeHTTP, response_headers
+from app.services.telemetry import attempt as observe_attempt
+from app.services.telemetry import stage
 
 PROVIDERS = {
     "douyin": ("douyin", "dyjx", "ifphp", "short_videos"),
@@ -97,11 +99,14 @@ class ProviderAdapter:
         for provider in PROVIDERS[self.platform]:
             for attempt in range(2):
                 try:
-                    async with asyncio.timeout(deadline.remaining()):
-                        data = await self.fetch(provider, raw_url)
-                        result = await self.normalize(data, raw_url)
-                        deadline.remaining()
-                        return result
+                    with observe_attempt(provider, attempt + 1), stage("provider_attempt"):
+                        async with asyncio.timeout(deadline.remaining()):
+                            with stage("provider_fetch"):
+                                data = await self.fetch(provider, raw_url)
+                            with stage("normalize"):
+                                result = await self.normalize(data, raw_url)
+                            deadline.remaining()
+                            return result
                 except AppError as exc:
                     if exc.code in {
                         "INVALID_URL",
@@ -146,12 +151,14 @@ class ProviderAdapter:
             if values.get("content-encoding", "identity").lower() not in {"identity", ""}:
                 raise AppError("PROVIDER_UNAVAILABLE", 502)
             body = bytearray()
-            async for chunk in response.aiter_stream():
-                if len(body) + len(chunk) > self.settings.provider_max_json_bytes:
-                    raise AppError("PROVIDER_UNAVAILABLE", 502)
-                body.extend(chunk)
+            with stage("provider_read"):
+                async for chunk in response.aiter_stream():
+                    if len(body) + len(chunk) > self.settings.provider_max_json_bytes:
+                        raise AppError("PROVIDER_UNAVAILABLE", 502)
+                    body.extend(chunk)
             try:
-                payload = json.loads(body)
+                with stage("provider_decode"):
+                    payload = json.loads(body)
             except (ValueError, RecursionError) as exc:
                 raise AppError("PROVIDER_UNAVAILABLE", 502) from exc
             if (
@@ -261,6 +268,7 @@ class ProviderAdapter:
         validate_media_url(url, self.platform, "video")
         # Positive evidence for ambiguous provider URLs, not merely a declared type.
         if not urlsplit(url).path.lower().endswith(".mp4"):
-            async with open_media_source(self.http, self.settings, url, self.platform, "video"):
-                pass
+            with stage("media_probe"):
+                async with open_media_source(self.http, self.settings, url, self.platform, "video"):
+                    pass
         return InternalVideo(url, None, None, None, None, None, None)

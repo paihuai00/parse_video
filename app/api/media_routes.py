@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import json
 import logging
 import time
 from collections.abc import AsyncIterator
@@ -27,6 +26,7 @@ from app.services.media_source import MediaSource, open_media_source
 from app.services.media_tickets import MediaRecord
 from app.services.rate_limit import RateLimiter
 from app.services.safe_http import SafeHTTP
+from app.services.telemetry import Trace, current, emit, stage
 
 router = APIRouter()
 logger = logging.getLogger("parser_video")
@@ -77,6 +77,24 @@ class MediaResponse(Response):
                     await task
 
     async def transfer(self, scope: Scope, receive: Receive, send: Send) -> None:
+        settings = self.request.app.state.media_service.settings
+        self.request.state.media_trace_started = True
+        async with Trace(
+            settings,
+            "media",
+            self.request.state.request_id,
+            began=getattr(self.request.state, "request_started", None),
+        ) as trace:
+            trace.data.update(dict(self.record.metadata))
+            trace.data.update(
+                platform="xhs" if self.record.platform == "xiaohongshu" else self.record.platform,
+                roles=self.record.roles,
+                method=self.request.method,
+                expected_bytes=None,
+            )
+            await self._transfer(scope, receive, send)
+
+    async def _transfer(self, scope: Scope, receive: Receive, send: Send) -> None:
         service: MediaService = self.request.app.state.media_service
         settings = service.settings
         started = False
@@ -84,13 +102,20 @@ class MediaResponse(Response):
         transferred = 0
         outcome = "OK"
         began = time.monotonic()
+        trace = current.get()
 
         async def track(message: dict[str, object]) -> None:
             nonlocal started, transferred, completed
             if message["type"] == "http.response.start":
                 started = True
             body = message.get("body")
-            await send(message)
+            with stage("send_wait"):
+                await send(message)
+                if trace:
+                    if message["type"] == "http.response.start":
+                        trace.start_sent = trace.clock()
+                    if isinstance(body, bytes):
+                        trace.sent(len(body))
             if isinstance(body, bytes):
                 transferred += len(body)
             if message["type"] == "http.response.body" and not message.get("more_body", False):
@@ -98,7 +123,10 @@ class MediaResponse(Response):
 
         try:
             async with asyncio.timeout(settings.media_timeout_seconds):
-                async with service.admission.slot(Deadline(settings.media_timeout_seconds)):
+                with stage("media_queue"):
+                    slot = service.admission.slot(Deadline(settings.media_timeout_seconds))
+                    await slot.__aenter__()
+                try:
                     async with open_media_source(
                         service.http,
                         settings,
@@ -145,6 +173,8 @@ class MediaResponse(Response):
                             await response(scope, receive, track)  # type: ignore[arg-type]
                         if not completed:
                             outcome = "MEDIA_CANCELLED"
+                finally:
+                    await slot.__aexit__(None, None, None)
         except asyncio.CancelledError:
             outcome = "MEDIA_CANCELLED"
             raise
@@ -179,18 +209,28 @@ class MediaResponse(Response):
             outcome = error.code
             if started:
                 raise
-            await error_response(self.request, error)(scope, receive, send)
+
+            async def error_send(message: dict[str, object]) -> None:
+                with stage("send_wait"):
+                    await send(message)
+                if trace and message["type"] == "http.response.start":
+                    trace.start_sent = trace.clock()
+
+            await error_response(self.request, error)(scope, receive, error_send)  # type: ignore[arg-type]
+        except BaseException:
+            outcome = "INTERNAL_ERROR"
+            raise
         finally:
-            logger.info(
-                json.dumps(
-                    {
-                        "event": "media_complete",
-                        "request_id": self.request.state.request_id,
-                        "bytes": transferred,
-                        "duration_ms": round((time.monotonic() - began) * 1000),
-                        "outcome_code": outcome,
-                    }
-                )
+            if trace:
+                trace.outcome = outcome
+            emit(
+                {
+                    "event": "media_complete",
+                    "request_id": self.request.state.request_id,
+                    "bytes": transferred,
+                    "duration_ms": round((time.monotonic() - began) * 1000),
+                    "outcome_code": outcome,
+                }
             )
 
 

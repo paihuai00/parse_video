@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import logging
 import time
 from collections.abc import Awaitable, Callable
@@ -19,6 +18,7 @@ from app.config import Settings
 from app.errors import AppError
 from app.services.media_tickets import MediaTickets
 from app.services.parse_service import ParseService
+from app.services.telemetry import Trace, emit
 
 MAX_REQUEST_BYTES = 8 * 1024
 logger = logging.getLogger("parser_video")
@@ -52,6 +52,7 @@ def create_app(
     ) -> Response:
         request.state.request_id = str(uuid4())
         started = time.monotonic()
+        request.state.request_started = started
 
         def finalize(response: Response) -> Response:
             response.headers["X-Request-ID"] = request.state.request_id
@@ -76,7 +77,7 @@ def create_app(
             if admission is not None:
                 event["upstream_active"] = admission.active
                 event["upstream_waiting"] = admission.waiting
-            logger.info(json.dumps(event, separators=(",", ":")))
+            emit(event)
             return response
 
         content_length = request.headers.get("content-length")
@@ -131,7 +132,29 @@ def create_app(
                 return {"type": "http.request", "body": body, "more_body": False}
 
             request._receive = replay_body
+        if request.url.path in {"/api/v1/parse", "/api/v1/xiaohongshu/parse"}:
+            async with Trace(
+                resolved_settings, "parse", request.state.request_id, began=started
+            ) as trace:
+                response = await call_next(request)
+                trace.outcome = getattr(
+                    request.state,
+                    "outcome_code",
+                    "OK" if response.status_code < 400 else "HTTP_ERROR",
+                )
+                return finalize(response)
         response = await call_next(request)
+        if (
+            request.url.path.startswith("/api/v1/media/")
+            and response.status_code >= 400
+            and not getattr(request.state, "media_trace_started", False)
+        ):
+            # Credential/rate rejection has no source lifetime or downstream send measurement.
+            async with Trace(
+                resolved_settings, "media_rejected", request.state.request_id, began=started
+            ) as trace:
+                trace.data["method"] = request.method
+                trace.outcome = getattr(request.state, "outcome_code", "HTTP_ERROR")
         return finalize(response)
 
     install_error_handlers(app)

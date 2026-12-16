@@ -11,6 +11,7 @@ from app.config import Settings
 from app.errors import AppError
 from app.services.media_policy import MediaKind, validate_media_url
 from app.services.safe_http import SafeHTTP, response_headers
+from app.services.telemetry import Trace, current, stage
 
 
 def sniff_type(prefix: bytes, kind: MediaKind) -> str:
@@ -87,17 +88,21 @@ async def open_media_source(
     for hop in range(settings.max_redirects + 1):
         validate_media_url(url, platform, kind)
         async with AsyncExitStack() as stack:
-            response = await stack.enter_async_context(
-                http.stream(
-                    method,
-                    url,
-                    [
-                        (b"Accept", b"*/*"),
-                        (b"Accept-Encoding", b"identity"),
-                        (b"User-Agent", b"Mozilla/5.0"),
-                    ],
+            with stage("source_open"):
+                response = await stack.enter_async_context(
+                    http.stream(
+                        method,
+                        url,
+                        [
+                            (b"Accept", b"*/*"),
+                            (b"Accept-Encoding", b"identity"),
+                            (b"User-Agent", b"Mozilla/5.0"),
+                        ],
+                    )
                 )
-            )
+            trace = current.get()
+            if trace and trace.kind == "media":
+                trace.data["headers_ms"] = round((trace.clock() - trace.began) * 1000)
             headers = response_headers(response)
             if response.status in {301, 302, 303, 307, 308}:
                 if hop == settings.max_redirects or not headers.get("location"):
@@ -129,7 +134,22 @@ async def open_media_source(
             )
             if declared not in allowed_types | {"application/octet-stream"}:
                 raise AppError("MEDIA_UPSTREAM_BAD_RESPONSE", 502, detail="invalid media type")
-            chunks = response.aiter_stream()
+            raw_chunks = response.aiter_stream()
+
+            async def measured_chunks(
+                raw_chunks: AsyncIterator[bytes], trace: Trace | None
+            ) -> AsyncIterator[bytes]:
+                while True:
+                    try:
+                        with stage("read_wait"):
+                            chunk = await anext(raw_chunks)
+                            if trace and trace.kind == "media":
+                                trace.read(chunk)
+                    except StopAsyncIteration:
+                        return
+                    yield chunk
+
+            chunks = measured_chunks(raw_chunks, trace)
             prefix = b""
             if method == "GET":
                 while len(prefix) < 32:
@@ -145,6 +165,10 @@ async def open_media_source(
                 if declared not in allowed_types:
                     raise AppError("MEDIA_UPSTREAM_BAD_RESPONSE", 502, detail="untyped HEAD")
                 actual = declared
+            if trace and trace.kind == "media":
+                trace.data.update(
+                    expected_bytes=length, preflight_ms=round((trace.clock() - trace.began) * 1000)
+                )
             yield MediaSource(actual, length, prefix, chunks)
             return
     raise AppError("MEDIA_UPSTREAM_BAD_RESPONSE", 502, detail="redirect limit")
