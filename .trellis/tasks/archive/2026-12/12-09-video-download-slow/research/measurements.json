@@ -1,0 +1,83 @@
+{
+  "sample": "<AUTHORIZED_DOUYIN_SHARE_URL>",
+  "measured_at_utc": "2026-12-09T06:16-06:22Z",
+  "units": "MB/s decimal; seconds",
+  "parse_mac": {
+    "status": 200,
+    "dns": 0.367517,
+    "connect": 0.576311,
+    "tls": 2.32868,
+    "ttfb": 4.380414,
+    "total": 4.381201,
+    "request_id": "2a19e390-894d-4ddd-91de-afbeaf693f4d"
+  },
+  "media_mac_default": [
+    {
+      "status": 200,
+      "bytes": 41257199,
+      "ttfb": 1.723611,
+      "total": 19.963592,
+      "bytes_per_second": 2066622
+    },
+    {
+      "status": 200,
+      "bytes": 41257199,
+      "ttfb": 2.411537,
+      "total": 21.199498,
+      "bytes_per_second": 1946140
+    }
+  ],
+  "media_mac_explicit_proxy": {
+    "proxy": "http://127.0.0.1:7890",
+    "status": 200,
+    "bytes": 41257199,
+    "ttfb": 12.989681,
+    "total": 70.07676,
+    "bytes_per_second": 588742
+  },
+  "vps_observed_via_termius": {
+    "container": "parse_video-api-1",
+    "health": "healthy",
+    "load_average": [
+      0.04,
+      0.02,
+      0.0
+    ],
+    "parse_seconds": 1.392,
+    "parse_request_id": "262a1890-1fbd-44f6-b99d-c866166547ef",
+    "loopback_media": {
+      "bytes": 41257199,
+      "first_128KiB_seconds": 0.303,
+      "total": 1.755,
+      "MBps": 23.506,
+      "request_id": "68ae89cc-f674-4dfc-a99e-78f7f864304f"
+    },
+    "public_media_urllib": "HTTPError, status not captured",
+    "direct_source": "No final output captured: SSH session disconnected"
+  },
+  "safe_headers": {
+    "media-headers.private.txt": [
+      "HTTP/2 200 ",
+      "content-type: video/mp4",
+      "content-length: 41257199",
+      "server: cloudflare",
+      "cache-control: no-store",
+      "x-request-id: 04dba14d-3596-4072-927e-110d0b984126",
+      "accept-ranges: none",
+      "cf-cache-status: DYNAMIC",
+      "cf-ray: a671e2fb88171c80-AMS"
+    ],
+    "media-proxy-headers.private.txt": [
+      "HTTP/1.1 200 Connection established",
+      "HTTP/2 200 ",
+      "content-type: video/mp4",
+      "content-length: 41257199",
+      "server: cloudflare",
+      "cache-control: no-store",
+      "x-request-id: 4682c9de-66cf-4311-9644-d9829205d22b",
+      "accept-ranges: none",
+      "cf-cache-status: DYNAMIC",
+      "cf-ray: a671e6e70a1d74bd-HKG"
+    ]
+  }
+}

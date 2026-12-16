@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 12
-- **Last Active**: 2026-11-30
+- **Total Sessions**: 17
+- **Last Active**: 2026-12-16
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~344 | Active |
+| `journal-1.md` | ~492 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,11 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 17 | 2026-12-16 | 后端慢请求遥测上线与最终验收归档 | - | `main` |
+| 16 | 2026-12-04 | 修复抖音 Live Photo 配对并部署 VPS | - | `main` |
+| 15 | 2026-12-01 | 小程序结果卡片与步骤条优化收尾 | - | `main` |
+| 14 | 2026-12-01 | 小程序结果标题两行折叠展开 | - | `main` |
+| 13 | 2026-11-30 | 抖音修复 VPS 部署验收与归档确认 | - | `main` |
 | 12 | 2026-11-30 | 抖音媒体取消域名白名单并隔离其他平台 | - | `main` |
 | 11 | 2026-11-27 | 统一 VPS 后端开发完成归档 | - | `main` |
 | 10 | 2026-11-27 | 统一 VPS 解析进展同步与旧任务收尾 | - | `main` |

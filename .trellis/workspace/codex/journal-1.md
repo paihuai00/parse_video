@@ -342,3 +342,151 @@ Implemented approved Douyin-only arbitrary media domains after shared URL valida
 ### Next Steps
 
 - Deploy separately when authorized, then verify VPS egress and production media retrieval. No Git writes or deployment performed.
+
+
+## Session 13: 抖音修复 VPS 部署验收与归档确认
+
+**Date**: 2026-11-30
+**Task**: 抖音修复 VPS 部署验收与归档确认
+**Branch**: `main`
+
+### Summary
+
+User accepted the deployed fix. Confirmed zero active tasks; the Douyin task was already archived. Added deployment/public-network evidence and linked the previously authorized implementation commit in task metadata.
+
+### Main Changes
+
+- Recorded prior commit/push eafa17d, VPS pull/build/recreate, healthy runtime and preserved original VPS records/rollback image.
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] Local public domain: fresh parse 200; complete video/cover/avatar GET and HEAD 200 with MIME/magic/length verification; cache hit and unauthenticated 401 verified; server completion logs matched.
+- [OK] Deployed runtime allows arbitrary Douyin media domain while Xiaohongshu, Bilibili and unknown still reject off-list domains.
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- No remaining work for this task; current bookkeeping only, no additional Git commit or push.
+
+
+## Session 14: 小程序结果标题两行折叠展开
+
+**Date**: 2026-12-01
+**Task**: 小程序结果标题两行折叠展开
+**Branch**: `main`
+
+### Summary
+
+按已批准示意图修改 video_download_mini 的 video-card 标题展示，保留并行下载优化改动；本任务跳过业务记忆。
+
+### Main Changes
+
+- 修改目标卡片 JS/WXML/WXSS，新增标题专属测试并补 ready 生命周期 mock；同步目标组件规范。
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] 小程序测试 129/129；标题专属测试 6/6；JS 语法与空白检查通过。
+- [OK] 原生 CUA 在 WebView 模拟器观察两行省略、展开/收起、两行边界无入口；Skyline CLI 仅报告三项 WebView 回退声明。
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- 独立复核无发现，聚焦 ESLint 通过；验证结论见任务 validation。Skyline 原生渲染与真机视觉验收未完成，任务暂不归档。
+
+
+## Session 15: 小程序结果卡片与步骤条优化收尾
+
+**Date**: 2026-12-01
+**Task**: 小程序结果卡片与步骤条优化收尾
+**Branch**: `main`
+
+### Summary
+
+已归档本轮开发交付，保留原生Skyline/真机和真实内容视觉验收待办；不执行Git写操作。
+
+### Main Changes
+
+- 完成标题两行折叠、圆角箭头、顶部右侧作者、三等分紧凑步骤条、入口间距及MP4提示/空白占位精简；目标规范已同步，保留并行下载优化。
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] 最终完整小程序回归133/133通过；独立复核、JS语法及diff空白检查通过。
+- [OK] Skyline WXSS仅4项既知诊断；正常旧版ESLint配置不兼容既存可选链，现代解析设置聚焦检查通过。
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- 补原生Skyline与真机视觉验收；最终真实内容预览曾遇解析HTTP504，原因未诊断。
+- 归档：.trellis/tasks/archive/2026-12/12-01-mini-result-text-collapse；本轮未建立业务记忆run，未暂存、提交或推送。
+
+
+## Session 16: 修复抖音 Live Photo 配对并部署 VPS
+
+**Date**: 2026-12-04
+**Task**: 修复抖音 Live Photo 配对并部署 VPS
+**Branch**: `main`
+
+### Summary
+
+d083d5f 已推送并部署。原短链在本机 8000 和公网均返回 200，2 张图仅第 2 张带动态 MP4，完整媒体下载通过，514 个测试通过。
+
+### Git Commits
+
+(No commits - planning session)
+
+### Status
+
+[OK] **Completed**
+
+
+## Session 17: 后端慢请求遥测上线与最终验收归档
+
+**Date**: 2026-12-16
+**Task**: 后端慢请求遥测上线与最终验收归档
+**Branch**: `main`
+
+### Summary
+
+产品commit 6fcf13b精确14文件已推送部署；候选慢日志有界/关联/隐私通过，正式默认5/5/10/30秒、正常详细采样1%、标题开启，Docker日志10m×3共享容量不变，无邮件。557测试及质量检查、主会话最终独立公网复验通过：解析/完整GET均200，41257199字节、MP4及长度一致；源站media_complete OK/3157ms。归档 .trellis/tasks/archive/2026-12/12-09-video-download-slow；私有回滚镜像与证据保留。本次收尾无产品/Git写操作/部署，无关改动保留。
+
+### Main Changes
+
+- 仅归档当前任务、清除current-task并追加本地journal；未stage/commit/push任务或journal。
+
+### Git Commits
+
+(No commits - planning session)
+
+### Testing
+
+- [OK] 557项离线测试、ruff format/check、mypy、compile/OpenAPI/diff均通过；候选/源站/Mac公网和主会话独立复验通过。
+- [OK] 最终复验媒体request_id 35c019be-763f-44c1-908d-90a3c347fa4c，完整41257199字节；已有稳定shell安全字段只读核对media_complete outcome OK。
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- 已完成上线；日志使用docker logs parse_video-api-1查看，容量共享约30MB轮转，不承诺固定保留天数。

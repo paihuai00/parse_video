@@ -1,0 +1,5 @@
+{"file": ".trellis/spec/backend/logging-guidelines.md", "reason": "Telemetry contract, safety and offline validation"}
+{"file": ".trellis/spec/backend/service-contract.md", "reason": "Telemetry contract, safety and offline validation"}
+{"file": ".trellis/spec/backend/quality-guidelines.md", "reason": "Telemetry contract, safety and offline validation"}
+{"file": ".trellis/spec/backend/error-handling.md", "reason": "Telemetry contract, safety and offline validation"}
+{"file": ".trellis/tasks/archive/2026-12/12-09-video-download-slow/research/slow-telemetry-feasibility.md", "reason": "Telemetry contract, safety and offline validation"}

@@ -15,12 +15,12 @@
   "branch": null,
   "base_branch": "main",
   "worktree_path": null,
-  "commit": null,
+  "commit": "eafa17de2188ae17840da39d823aecdd674c5f49",
   "pr_url": null,
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "",
+  "notes": "Implementation archived; subsequently committed/pushed and deployed with user authorization. Local public-domain parse, complete media transfers, cache/auth and runtime platform isolation passed. User accepted deployment; no outstanding task work.",
   "meta": {}
 }
