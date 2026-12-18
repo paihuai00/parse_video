@@ -230,6 +230,7 @@ async def test_provider_attempts_and_probe_are_aggregated_without_work_events(mo
             "https://v.douyin.com/synthetic/", Deadline(5)
         )
     assert len(trace.attempts) == 2
+    assert [entry["provider"] for entry in trace.attempts] == ["bugpk_svparse", "bugpk_svparse"]
     assert trace.attempts[0]["outcome"] == "PROVIDER_UNAVAILABLE"
     assert "media_probe" in trace.timings and "provider_read" in trace.timings
     assert len(events(caplog, "slow_summary")) == 1 and len(http.calls) == 3

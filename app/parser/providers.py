@@ -24,7 +24,7 @@ from app.services.telemetry import attempt as observe_attempt
 from app.services.telemetry import stage
 
 PROVIDERS = {
-    "douyin": ("bugpk_dyjx", "ifphp", "bugpk_svparse"),
+    "douyin": ("bugpk_svparse", "ifphp", "bugpk_dyjx"),
     "bilibili": ("bilibili", "short_videos"),
     "unknown": ("short_videos",),
 }

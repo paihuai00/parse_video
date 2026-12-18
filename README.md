@@ -1,6 +1,6 @@
 # 统一 VPS 媒体解析与中转 API
 
-统一入口 `POST /api/v1/parse` 识别小红书、抖音、B站或既有通用分享链接。小红书保持现有匿名自解析；抖音在 VPS 内依次请求新站 `api.bugpk.cn/api/dyjx`、可选 ifphp `/svparse`、新站 `api.bugpk.cn/api/svparse`；B站仍通过旧站 `api.bugpk.com` 使用 `/bilibili`、`/short_videos`；通用路径只调用固定 `/short_videos`。不接受客户端指定提供方，不新增原生抖音兜底。
+统一入口 `POST /api/v1/parse` 识别小红书、抖音、B站或既有通用分享链接。小红书保持现有匿名自解析；抖音在 VPS 内依次请求新站 `api.bugpk.cn/api/svparse`、可选 ifphp `/svparse`、新站 `api.bugpk.cn/api/dyjx`；B站仍通过旧站 `api.bugpk.com` 使用 `/bilibili`、`/short_videos`；通用路径只调用固定 `/short_videos`。不接受客户端指定提供方，不新增原生抖音兜底。
 
 开启 `MEDIA_PUBLICATION_ENABLED=true` 后，响应中的图片、视频、动态 MP4 和封面 `url` 直接返回 `MEDIA_PUBLIC_ORIGIN` 下的短期中转地址。客户端直接 GET，不需要额外申请下载地址。VPS 实时转发媒体，不保存完整文件或转码。默认关闭该开关用于分阶段上线；新客户端在关闭期间不得直接下载 CDN URL。
 

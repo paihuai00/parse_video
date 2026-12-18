@@ -49,9 +49,9 @@ async def test_douyin_order_and_credentials_stay_on_their_fixed_origins():
     result = await adapter.parse(DOUYIN, Deadline(2))
     assert result.kind == "video" and result.note_id is None
     assert [call[1].split("?")[0] for call in http.calls[:-1]] == [
-        "https://api.bugpk.cn/api/dyjx",
-        "https://api-new.ifphp.com/api/svparse",
         "https://api.bugpk.cn/api/svparse",
+        "https://api-new.ifphp.com/api/svparse",
+        "https://api.bugpk.cn/api/dyjx",
     ]
     for call, key in zip(
         http.calls[:-1], [b"bugpk-only", b"ifphp-only", b"bugpk-only"], strict=True
@@ -64,7 +64,7 @@ async def test_douyin_order_and_credentials_stay_on_their_fixed_origins():
 @pytest.mark.parametrize(
     "platform,source,paths",
     [
-        ("douyin", DOUYIN, ["/api/dyjx", "/api/svparse"]),
+        ("douyin", DOUYIN, ["/api/svparse", "/api/dyjx"]),
         ("bilibili", "https://b23.tv/synthetic", ["/api/bilibili", "/api/short_videos"]),
         ("unknown", "https://public.example/share", ["/api/short_videos"]),
     ],
@@ -103,18 +103,18 @@ async def test_deadline_cancels_http_without_starting_another_provider():
 
     with pytest.raises(AppError, match="UPSTREAM_TIMEOUT"):
         await Slow(config(), "douyin").parse(DOUYIN, Deadline(0.01))
-    assert cancelled == ["bugpk_dyjx"]
+    assert cancelled == ["bugpk_svparse"]
 
 
 async def test_provider_json_size_is_bounded_before_decode():
     http = FakeHTTP([payload()])
     adapter = ProviderAdapter(config(provider_max_json_bytes=2), "douyin", http)
     with pytest.raises(AppError, match="PROVIDER_UNAVAILABLE"):
-        await adapter.fetch("bugpk_dyjx", DOUYIN)
+        await adapter.fetch("bugpk_svparse", DOUYIN)
     assert http.closed == 1
 
 
-@pytest.mark.parametrize("provider", ["bugpk_dyjx", "ifphp", "bugpk_svparse"])
+@pytest.mark.parametrize("provider", ["bugpk_svparse", "ifphp", "bugpk_dyjx"])
 async def test_all_douyin_sources_preserve_motion_metadata(provider):
     http = FakeHTTP(
         [
@@ -535,6 +535,7 @@ def test_real_request_schema_whitespace_cache_and_nested_identity():
     assert not responses[0].json()["meta"]["cache"]["hit"]
     assert responses[1].json()["meta"]["cache"]["hit"]
     assert len(http.calls) == 2
+    assert http.calls[0][1].split("?")[0] == "https://api.bugpk.cn/api/svparse"
     assert parse_qs(urlsplit(http.calls[0][1]).query) == {"url": [DOUYIN]}
 
 
@@ -657,7 +658,7 @@ async def test_unsafe_media_never_switches_candidate_or_provider(error):
     with pytest.raises(AppError, match=error.code):
         await ProviderAdapter(config(), "douyin", http).parse(DOUYIN, Deadline(2))
     assert [call[1].split("?")[0] for call in http.calls] == [
-        "https://api.bugpk.cn/api/dyjx",
+        "https://api.bugpk.cn/api/svparse",
         PRIMARY,
     ]
 
@@ -711,10 +712,10 @@ async def test_all_candidate_failures_use_only_bounded_existing_provider_chain()
     with pytest.raises(AppError, match="PROVIDER_EXHAUSTED"):
         await ProviderAdapter(config(), "douyin", http).parse(DOUYIN, Deadline(2))
     assert [call[1] for call in http.calls] == [
-        "https://api.bugpk.cn/api/dyjx?" + urlencode({"url": DOUYIN}),
+        "https://api.bugpk.cn/api/svparse?" + urlencode({"url": DOUYIN}),
         PRIMARY,
         *BACKUPS[:2],
-        "https://api.bugpk.cn/api/svparse?" + urlencode({"url": DOUYIN}),
+        "https://api.bugpk.cn/api/dyjx?" + urlencode({"url": DOUYIN}),
         PRIMARY,
         *BACKUPS[:2],
     ]
@@ -829,7 +830,7 @@ def provider_wire_chunks():
 @pytest.mark.parametrize("connect_seconds,total_seconds", [(5, 20), (2, 9)])
 @pytest.mark.parametrize(
     "platform,provider",
-    [("douyin", "bugpk_dyjx"), ("bilibili", "bilibili"), ("unknown", "short_videos")],
+    [("douyin", "bugpk_svparse"), ("bilibili", "bilibili"), ("unknown", "short_videos")],
 )
 async def test_provider_wire_slow_read_budget_is_separate_only_for_douyin(
     install_provider_wire, platform, provider, connect_seconds, total_seconds
@@ -898,5 +899,5 @@ async def test_provider_wire_headers_and_body_obey_original_deadline_and_close(
     assert wire._closed and len(connections) == 1
     assert wire.read_timeouts == [20] * (blocked_read + 1)
     writes = b"".join(wire.writes)
-    assert writes.count(b"GET ") == 1 and b"/api/dyjx?" in writes
-    assert b"/api/svparse" not in writes and b"media.example" not in writes
+    assert writes.count(b"GET ") == 1 and b"/api/svparse?" in writes
+    assert b"/api/dyjx" not in writes and b"media.example" not in writes

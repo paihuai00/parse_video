@@ -3,8 +3,8 @@
 ## Current implementation and evidence
 
 `POST /api/v1/parse` accepts `{url, refresh}` with `X-API-Key`. Dispatch is server-owned:
-XHS self-acquisition; Douyin `api.bugpk.cn/api/dyjx` → optional ifphp `/svparse` →
-`api.bugpk.cn/api/svparse`; Bilibili stays on legacy `api.bugpk.com` `/bilibili` →
+XHS self-acquisition; Douyin `api.bugpk.cn/api/svparse` → optional ifphp `/svparse` →
+`api.bugpk.cn/api/dyjx`; Bilibili stays on legacy `api.bugpk.com` `/bilibili` →
 `/short_videos`; unknown public HTTP(S) share URLs go only to that legacy
 `/short_videos`. Generic dispatch is not a promise
 of additional platform coverage. The native Douyin adapter remains isolated and

@@ -284,12 +284,15 @@ Douyin adapter without an injected transport. Its connect timeout remains
 `settings.connect_timeout_seconds`; its read/write idle timeout is
 `settings.request_timeout_seconds`. `fetch()` uses `provider_http`. Media probes
 retain the original connect-sized idle budget through `http`, and Bilibili/unknown
-use that same unchanged client for fetch. If `http` is injected, both attributes
+use that same unchanged client for fetch. The static svparse-first order prioritizes
+observed working gateway responses before slower failing dyjx acquisition; it does
+not change endpoints, source quality selection or the original total budget.
+If `http` is injected, both attributes
 reference that exact transport; never replace real preflight with a success stub.
 
 ### 3. Contracts
 
-Douyin order is `bugpk_dyjx`, optional `ifphp`, `bugpk_svparse`. Bilibili remains
+Douyin order is `bugpk_svparse`, optional `ifphp`, `bugpk_dyjx`. Bilibili remains
 legacy `/api/bilibili`, `/api/short_videos`; unknown remains legacy
 `/api/short_videos`, all on `api.bugpk.com`. Missing keys skip only their sources
 without network. Both new sources use server-only `BUGPK_API_KEY` in `X-API-Key`;
@@ -353,7 +356,7 @@ within the longer permitted read interval; this is not a success-rate guarantee.
 
 ### 5. Good / Base / Bad Cases
 
-Good: new dyjx returns `extra.aweme_id`, matching requested identity, and complete
+Good: new svparse returns `extra.aweme_id`, matching requested identity, and complete
 valid media. Base: absent bugpk key and configured ifphp successfully parse. Bad:
 replacing the legacy origin globally, reusing caller keys or accepting an ID conflict.
 
