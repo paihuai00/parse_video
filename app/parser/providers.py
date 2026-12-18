@@ -109,6 +109,13 @@ class ProviderAdapter:
         self.http = http or SafeHTTP(
             settings.connect_timeout_seconds, settings.connect_timeout_seconds
         )
+        # Gateway parsing can take longer than a TCP connect. The surrounding parse
+        # deadline still bounds the complete fetch, normalization and media probes.
+        self.provider_http = self.http
+        if platform == "douyin" and http is None:
+            self.provider_http = SafeHTTP(
+                settings.connect_timeout_seconds, settings.request_timeout_seconds
+            )
 
     def cache_identity(self, raw_url: str) -> str:
         validate_input(raw_url, self.platform)
@@ -169,7 +176,7 @@ class ProviderAdapter:
                 raise AppError("PROVIDER_UNAVAILABLE", 503)
             headers.append((b"X-API-Key", key.encode("ascii")))
         endpoint = ENDPOINTS[provider]
-        async with self.http.stream(
+        async with self.provider_http.stream(
             "GET", endpoint + "?" + urlencode({"url": raw_url}), headers
         ) as response:
             if response.status in {401, 403}:

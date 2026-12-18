@@ -20,6 +20,16 @@ calls receive neither credential. Configured credentials rejected with HTTP 401/
 remain terminal `PROVIDER_ACCESS_DENIED`. Media publication errors never restart
 the provider chain.
 
+Douyin gateway fetches use a separate HTTP client: connect/DNS/pool remain bounded
+by `XHS_CONNECT_TIMEOUT_SECONDS` (default 5), while provider read/write inactivity
+uses `XHS_REQUEST_TIMEOUT_SECONDS` (default 20). A normal gateway can need more than
+five seconds before responding. The original parse Deadline still bounds all
+queueing, fetches, retries, normalization and media preflights together; this does
+not grant an additional 20 seconds to any attempt. A response arriving near that
+limit may leave insufficient time for media checks and still time out. Media
+preflight and Bilibili/unknown provider budgets remain unchanged. Injected transports
+are shared by provider and media clients for offline wire/preflight tests.
+
 Official [Douyin documentation](https://api.bugpk.cn/docs/2) and
 [aggregation documentation](https://api.bugpk.cn/docs/5) label these routes free but
 require an account Key. New successes still require JSON `code=200` and object

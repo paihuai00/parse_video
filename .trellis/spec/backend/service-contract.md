@@ -279,6 +279,14 @@ removed. `ProviderAdapter.fetch(provider, raw_url)` uses a fixed `ENDPOINTS` map
 `https://api-new.ifphp.com/api/svparse`, `bugpk_svparse` ->
 `https://api.bugpk.cn/api/svparse`. All use GET with query `url`.
 
+`ProviderAdapter.provider_http` is independent of media `http` only for a production
+Douyin adapter without an injected transport. Its connect timeout remains
+`settings.connect_timeout_seconds`; its read/write idle timeout is
+`settings.request_timeout_seconds`. `fetch()` uses `provider_http`. Media probes
+retain the original connect-sized idle budget through `http`, and Bilibili/unknown
+use that same unchanged client for fetch. If `http` is injected, both attributes
+reference that exact transport; never replace real preflight with a success stub.
+
 ### 3. Contracts
 
 Douyin order is `bugpk_dyjx`, optional `ifphp`, `bugpk_svparse`. Bilibili remains
@@ -317,6 +325,15 @@ exhaustion immediately raises `UPSTREAM_TIMEOUT`. If all fail, retain existing
 bounded provider failover. All selected video metadata remains None; never copy main
 rendition parameters to a backup. Keep gallery/motion and publication behavior unchanged.
 
+The provider idle timeout is not an attempt's total duration or a new deadline.
+`parse()` retains `asyncio.timeout(deadline.remaining())` around fetch and normalize;
+all retries and candidates consume that same total (20 seconds by default, including
+queueing). Slow headers/body are cancelled and closed at the original deadline,
+without starting a later provider. A gateway response near the deadline can leave
+no media budget. Do not raise the global parse timeout or loosen media inactivity
+limits to address slow gateway time-to-first-byte. Provider failures remain possible
+within the longer permitted read interval; this is not a success-rate guarantee.
+
 ### 4. Validation & Error Matrix
 
 | Condition | Behavior |
@@ -331,6 +348,7 @@ rendition parameters to a backup. Keep gallery/motion and publication behavior u
 | Recoverable ordinary-video preflight failure with explicit ID | Try at most the next two original backup positions |
 | Unsafe source / 429 / cancellation in candidate preflight | Propagate, never select a backup |
 | Candidate deadline exhausted | `UPSTREAM_TIMEOUT`, no later candidate/provider |
+| Slow Douyin provider headers/body | Read idle may exceed connect budget, but original parse deadline still cancels/closes the source |
 | Oversized or QuickTime main source | Remains rejected; only separately preflighted MP4 backup may succeed |
 
 ### 5. Good / Base / Bad Cases
@@ -352,6 +370,12 @@ oversized main failures, disguised `.mp4`, main/backup order, first-two-position
 limits, no-ID prohibition, pre-I/O identity rejection, candidate/provider safety
 propagation, cancellation cleanup, total deadline and bounded provider exhaustion.
 Real local checks must separately prove both authorized samples and independent complete MP4 reads; prefixes are insufficient.
+
+Wire regressions must show a synthetic six-second read requiring a greater-than-five
+read budget, unchanged numeric-IP connect/TLS budgets, unchanged media and other
+platform idle limits, exact injected-client sharing, and blocked provider headers
+and body cancellation/closure at the original Deadline or caller cancellation. No
+later provider or media request may start after the deadline.
 
 ### 7. Wrong vs Correct
 

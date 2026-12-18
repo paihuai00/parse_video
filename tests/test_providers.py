@@ -767,3 +767,136 @@ async def test_gallery_never_borrows_top_level_backup_video():
         video_data(type="image", images=[IMAGE], url=None), DOUYIN
     )
     assert not result.videos and len(result.images) == 1 and not http.calls
+
+
+class ProviderBudgetWire(httpcore.AsyncMockStream):
+    """Observe actual httpcore read budgets without real time or network delay."""
+
+    def __init__(self, chunks, *, logical_read_seconds=0, blocked_read=None):
+        super().__init__(chunks)
+        self.logical_read_seconds = logical_read_seconds
+        self.blocked_read = blocked_read
+        self.read_timeouts = []
+        self.tls_timeouts = []
+        self.writes = []
+        self.blocked = asyncio.Event()
+
+    async def read(self, max_bytes, timeout=None):
+        index = len(self.read_timeouts)
+        self.read_timeouts.append(timeout)
+        if index == self.blocked_read:
+            self.blocked.set()
+            await asyncio.Event().wait()
+        if timeout is not None and timeout < self.logical_read_seconds:
+            raise httpcore.ReadTimeout()
+        return await super().read(max_bytes, timeout)
+
+    async def write(self, buffer, timeout=None):
+        self.writes.append(buffer)
+
+    async def start_tls(self, ssl_context, server_hostname=None, timeout=None):
+        self.tls_timeouts.append(timeout)
+        return self
+
+
+@pytest.fixture
+def install_provider_wire(monkeypatch):
+    from app.services import safe_http
+
+    def install(wire):
+        connections = []
+
+        class Backend:
+            async def connect_tcp(self, host, port, timeout, local_address, socket_options):
+                connections.append((host, port, timeout))
+                return wire
+
+        async def resolve(host, port):
+            return ("8.8.8.8",)
+
+        monkeypatch.setattr(safe_http, "AnyIOBackend", Backend)
+        monkeypatch.setattr(safe_http, "resolve_public_addresses", resolve)
+        return connections
+
+    return install
+
+
+def provider_wire_chunks():
+    body = json.dumps({"code": 200, "data": {"url": PRIMARY}}).encode()
+    return [b"HTTP/1.1 200 OK\r\nContent-Length: " + str(len(body)).encode() + b"\r\n\r\n", body]
+
+
+@pytest.mark.parametrize("connect_seconds,total_seconds", [(5, 20), (2, 9)])
+@pytest.mark.parametrize(
+    "platform,provider",
+    [("douyin", "bugpk_dyjx"), ("bilibili", "bilibili"), ("unknown", "short_videos")],
+)
+async def test_provider_wire_slow_read_budget_is_separate_only_for_douyin(
+    install_provider_wire, platform, provider, connect_seconds, total_seconds
+):
+    wire = ProviderBudgetWire(provider_wire_chunks(), logical_read_seconds=6)
+    connections = install_provider_wire(wire)
+    adapter = ProviderAdapter(
+        config(connect_timeout_seconds=connect_seconds, request_timeout_seconds=total_seconds),
+        platform,
+    )
+    if platform == "douyin":
+        result = await adapter.fetch(provider, DOUYIN)
+        assert result == {"url": PRIMARY}
+        assert adapter.provider_http is not adapter.http
+        assert set(wire.read_timeouts) == {total_seconds}
+    else:
+        with pytest.raises(httpcore.ReadTimeout):
+            await adapter.fetch(provider, DOUYIN)
+        assert adapter.provider_http is adapter.http
+        assert wire.read_timeouts == [connect_seconds]
+    assert wire._closed
+    assert len(connections) == 1 and connections[0][:2] == ("8.8.8.8", 443)
+    assert 0 < connections[0][2] <= connect_seconds
+    assert wire.tls_timeouts == [connect_seconds]
+    assert adapter.http.idle_timeout == connect_seconds
+    assert adapter.provider_http.connect_timeout == connect_seconds
+
+
+async def test_douyin_media_wire_keeps_original_idle_budget(install_provider_wire):
+    wire = ProviderBudgetWire(provider_wire_chunks(), logical_read_seconds=6)
+    install_provider_wire(wire)
+    adapter = ProviderAdapter(config(), "douyin")
+    with pytest.raises(httpcore.ReadTimeout):
+        async with adapter.http.stream("GET", PRIMARY):
+            pytest.fail("media must not inherit the provider idle budget")
+    assert wire.read_timeouts == [5] and wire._closed
+
+
+def test_injected_http_is_shared_by_provider_and_media_clients():
+    http = FakeHTTP([])
+    for platform in ["douyin", "bilibili", "unknown"]:
+        adapter = ProviderAdapter(config(), platform, http)
+        assert adapter.provider_http is adapter.http is http
+
+
+@pytest.mark.parametrize("blocked_read", [0, 1], ids=["headers", "body"])
+@pytest.mark.parametrize("cancel", [False, True], ids=["total-deadline", "caller-cancel"])
+async def test_provider_wire_headers_and_body_obey_original_deadline_and_close(
+    install_provider_wire, blocked_read, cancel
+):
+    wire = ProviderBudgetWire(provider_wire_chunks(), blocked_read=blocked_read)
+    connections = install_provider_wire(wire)
+    adapter = ProviderAdapter(config(), "douyin")
+    deadline = Deadline(2 if cancel else 0.15)
+    task = asyncio.create_task(adapter.parse(DOUYIN, deadline))
+    await asyncio.wait_for(wire.blocked.wait(), 1)
+    if cancel:
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    else:
+        with pytest.raises(AppError, match="UPSTREAM_TIMEOUT"):
+            await task
+        with pytest.raises(AppError, match="UPSTREAM_TIMEOUT"):
+            deadline.remaining()
+    assert wire._closed and len(connections) == 1
+    assert wire.read_timeouts == [20] * (blocked_read + 1)
+    writes = b"".join(wire.writes)
+    assert writes.count(b"GET ") == 1 and b"/api/dyjx?" in writes
+    assert b"/api/svparse" not in writes and b"media.example" not in writes
