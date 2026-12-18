@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
 
@@ -64,6 +64,7 @@ class Settings:
     media_max_bytes: int = 200 * 1024 * 1024
     media_rate_limit_per_minute: int = 120
     provider_max_json_bytes: int = 1024 * 1024
+    bugpk_api_key: str = field(default="", repr=False)
     ifphp_api_key: str = ""
     slow_parse_seconds: float = 5.0
     slow_first_response_seconds: float = 5.0
@@ -73,6 +74,8 @@ class Settings:
     telemetry_titles: bool = True
 
     def __post_init__(self) -> None:
+        if any(not 33 <= ord(char) <= 126 for char in self.bugpk_api_key):
+            raise RuntimeError("BUGPK_API_KEY must contain only visible ASCII without spaces")
         for threshold in (
             self.slow_parse_seconds,
             self.slow_first_response_seconds,
@@ -150,4 +153,5 @@ class Settings:
             telemetry_sample_rate=float(os.getenv("TELEMETRY_SAMPLE_RATE", "0.01")),
             telemetry_titles=os.getenv("TELEMETRY_TITLES", "true").lower() == "true",
             ifphp_api_key=os.getenv("IFPHP_API_KEY", ""),
+            bugpk_api_key=os.getenv("BUGPK_API_KEY", "").strip(),
         )

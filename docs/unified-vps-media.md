@@ -3,18 +3,49 @@
 ## Current implementation and evidence
 
 `POST /api/v1/parse` accepts `{url, refresh}` with `X-API-Key`. Dispatch is server-owned:
-XHS self-acquisition; Douyin bugpk `/douyin` → `/dyjx` → ifphp `/svparse` → bugpk
-`/short_videos`; Bilibili bugpk `/bilibili` → `/short_videos`; unknown public HTTP(S)
-share URLs go only to fixed bugpk `/short_videos`. Generic dispatch is not a promise
+XHS self-acquisition; Douyin `api.bugpk.cn/api/dyjx` → optional ifphp `/svparse` →
+`api.bugpk.cn/api/svparse`; Bilibili stays on legacy `api.bugpk.com` `/bilibili` →
+`/short_videos`; unknown public HTTP(S) share URLs go only to that legacy
+`/short_videos`. Generic dispatch is not a promise
 of additional platform coverage. The native Douyin adapter remains isolated and
 is not a new fallback. XHS page allowlists are unchanged.
 
 There is no client provider preference, shared provider-learning system or ticket
 POST. Only eligible transient provider failures retry (at most two attempts each),
-within the original parse deadline/admission budget. Missing `IFPHP_API_KEY` skips
-that provider. Media publication errors never restart the provider chain.
+within the original parse deadline/admission budget. Missing `BUGPK_API_KEY` skips
+both new bugpk sources without network; missing `IFPHP_API_KEY` skips ifphp.
+Both keys are server-only and independent of caller `XHS_API_KEY`. Only header
+`X-API-Key` is sent, only to each credential's fixed origin; legacy Bilibili/unknown
+calls receive neither credential. Configured credentials rejected with HTTP 401/403
+remain terminal `PROVIDER_ACCESS_DENIED`. Media publication errors never restart
+the provider chain.
 
-This is offline-tested code, not a deployment/reachability or success-rate claim.
+Official [Douyin documentation](https://api.bugpk.cn/docs/2) and
+[aggregation documentation](https://api.bugpk.cn/docs/5) label these routes free but
+require an account Key. New successes still require JSON `code=200` and object
+`data`. Gateway authentication errors can instead use `code=-1` and `data=null`;
+classify HTTP status before decoding success. Decode explicit Douyin identity from
+`data.extra.aweme_id` or compatible top-level `aweme_id`. Both must be valid
+string/integer identifiers when supplied, agree with each other, and match a
+requested long-link ID. Boolean, float, container and malformed identities fail;
+unknown/null identities stay nullable. A non-null `extra` must be an object.
+
+Validate identity before any media I/O. For a Douyin ordinary video without images
+or motion, try main first, then at most the first two entries of the same payload's
+original `video_backup` list, in order. Backups require an explicit valid work ID;
+missing/malformed entries do not let selection scan beyond those positions. Only
+`MEDIA_UPSTREAM_BAD_RESPONSE`, `MEDIA_UPSTREAM_REJECTED`,
+`MEDIA_UPSTREAM_TIMEOUT` and httpcore network/protocol/timeouts allow the next
+candidate. Unsafe source errors, 429 and cancellation do not switch candidates.
+Identity failures stop this payload before media I/O and retain ordinary provider
+failover. Every candidate uses unchanged `open_media_source` HTTP/type/magic/size
+checks, with one original parse deadline, no candidate retries or new concurrency.
+Selected rendition metadata remains unknown rather than copying main dimensions,
+codec or byte size onto a backup. QuickTime branding and oversized responses remain
+rejected; selection never expands MP4 formats or the configured byte ceiling.
+
+Offline tests establish contract behavior; real local validation is recorded in the
+current task. This is not a VPS deployment/reachability or success-rate claim.
 Prior native-Douyin sample evidence does not verify the migrated third-party chain.
 
 ## Public data and publication
@@ -32,8 +63,9 @@ Optional rendition dimensions, codec and duration stay unknown unless evidenced.
 
 When `MEDIA_PUBLICATION_ENABLED=true`, both parse routes directly rewrite
 `images[].url`, `images[].live_video.url`, `videos[].url` and `cover.url` onto configured
-`MEDIA_PUBLIC_ORIGIN`. Image/motion slots stay paired. Ambiguous video URLs require
-a bounded MP4 header check; unknown motion layouts fail rather than lose motion.
+`MEDIA_PUBLIC_ORIGIN`. Image/motion slots stay paired. Douyin ordinary-video
+candidates always require a bounded MP4 preflight, including URLs ending in `.mp4`; other ambiguous URLs also
+require positive preflight evidence; unknown motion layouts fail rather than lose motion.
 
 Original signed CDN strings remain in immutable `InternalNote`/the parse cache.
 Every response, including a cache hit, atomically registers a new work-sized batch.

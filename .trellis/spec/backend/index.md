@@ -2,7 +2,7 @@
 
 ## Overview
 
-This repository is a Python 3.12 FastAPI service without a database, frontend, or distributed runtime. Xiaohongshu uses a bounded HTTP client. Douyin uses anonymous mobile share pages for ordinary videos and sandboxed Chromium behind a loopback CONNECT proxy for image works and eligible fallbacks. The public contract lives in `docs/openapi.json`.
+This repository is a Python 3.12 FastAPI service without a database, frontend, or distributed runtime. Xiaohongshu uses a bounded HTTP client. The unified Douyin route uses fixed keyed bugpk/ifphp providers. Legacy anonymous mobile and sandboxed Chromium acquisition remain isolated from that route. The public contract lives in `docs/openapi.json`.
 
 ## Guidelines Index
 

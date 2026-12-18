@@ -19,7 +19,7 @@ With `MEDIA_PUBLICATION_ENABLED=true`, all exposed image/video/motion/cover URLs
 - Pull-based httpcore 1.0.8 transport has no background response queue. One disconnect watcher covers queue/connect/preflight/stream; cancellation closes and awaits the source before releasing admission. Independent download time/byte/rate/queue limits apply.
 - Only 410 `MEDIA_TICKET_EXPIRED`/`MEDIA_TICKET_GONE` permits one client reparse. Other errors are distinguished using status plus `X-Media-Error-Code`/`X-Request-ID`. Streaming failures interrupt the connection, never append JSON.
 - `url_expires_at` describes the VPS credential, not source validity. `verification=not_checked` and parse-cache metadata retain distinct meanings. Never log capability IDs, signed URLs, raw providers or secrets.
-- Current wire, cancellation, capacity and provider evidence is synthetic/offline. Actual VPS third-party/CDN reachability, full file saves and device HEAD/Range needs remain release gates.
+- Wire, cancellation and capacity regression evidence is offline. Local provider/media acceptance does not establish actual VPS reachability or device HEAD/Range behavior; those remain release gates.
 
 ### 2. Signatures
 
@@ -261,3 +261,103 @@ note = normalize(page.note_id, selected.payload)
 Wrong: annotate a Pydantic wrap serializer as returning a generic `dict` without checking generated schema. Pydantic may use that annotation as the serialization schema and FastAPI can collapse the model to a bare object.
 
 Correct: keep the serializer's model schema intact and assert at runtime that `ImageMedia` exposes optional structured `live_video` plus `additionalProperties=false`; separately assert ordinary serialization omits the absent field.
+
+
+## Scenario: Keyed Douyin gateway migration
+
+### 1. Scope / Trigger
+
+When changing provider dispatch, credentials or identity normalization, keep Douyin's
+new official gateway separate from the legacy Bilibili/unknown endpoints. The old
+Douyin paths are obsolete; changing the shared legacy origin would affect other platforms.
+
+### 2. Signatures
+
+`Settings.bugpk_api_key: str = ""` loads `BUGPK_API_KEY` with surrounding whitespace
+removed. `ProviderAdapter.fetch(provider, raw_url)` uses a fixed `ENDPOINTS` mapping:
+`bugpk_dyjx` -> `https://api.bugpk.cn/api/dyjx`, `ifphp` ->
+`https://api-new.ifphp.com/api/svparse`, `bugpk_svparse` ->
+`https://api.bugpk.cn/api/svparse`. All use GET with query `url`.
+
+### 3. Contracts
+
+Douyin order is `bugpk_dyjx`, optional `ifphp`, `bugpk_svparse`. Bilibili remains
+legacy `/api/bilibili`, `/api/short_videos`; unknown remains legacy
+`/api/short_videos`, all on `api.bugpk.com`. Missing keys skip only their sources
+without network. Both new sources use server-only `BUGPK_API_KEY` in `X-API-Key`;
+ifphp uses its own `IFPHP_API_KEY`. Never forward caller auth or attach either key
+to legacy requests, queries, media probes or redirected destinations. The new key
+is optional, excluded from Settings repr and restricted to visible ASCII without
+spaces for header transport. No dynamic origin or native fallback is permitted.
+
+Success requires HTTP 200, JSON `code=200` and object `data`. HTTP status is checked
+first, including gateway errors with `code=-1`, `data=null`. Douyin identity accepts
+explicit `aweme_id` and object `extra.aweme_id`: null/missing is unknown; otherwise
+require a string/integer excluding booleans, converted to a string matching
+`[A-Za-z0-9_-]{1,128}`. Non-null `extra` must be an object. If both identities exist,
+they must agree after conversion. An explicit long-link ID must also match.
+Never derive identity from a short token. `normalize(data, raw_url, deadline=None)`
+validates/reconciles identities and long-link matching before any media I/O. Parse
+passes its original Deadline; direct normalization creates a bounded default only
+when no Deadline was supplied.
+
+Only a Douyin ordinary video without images/motion uses bounded rendition selection:
+main first, then at most the first two original `video_backup` positions from the
+same payload, only if note_id is explicit and valid. Missing/invalid backup entries
+never permit scanning later positions. Each candidate invokes `video(url, probe=True)`
+and unchanged `open_media_source`, even for a `.mp4` suffix. Preserve HTTP 200-only,
+MIME/magic, public DNS, pinned TLS, redirect and 200 MiB default checks. Recoverable
+candidate outcomes are exactly `MEDIA_UPSTREAM_BAD_RESPONSE`,
+`MEDIA_UPSTREAM_REJECTED`, `MEDIA_UPSTREAM_TIMEOUT`, and httpcore network/protocol/
+timeout errors. Unsafe URLs/DNS, 429, identity errors and cancellation never select
+another candidate. Identity `PARSE_FAILED` still permits ordinary provider failover;
+unsafe source errors remain terminal at provider level. All candidates share the
+original parse deadline; no candidate retries, new tasks or concurrency. Deadline
+exhaustion immediately raises `UPSTREAM_TIMEOUT`. If all fail, retain existing
+bounded provider failover. All selected video metadata remains None; never copy main
+rendition parameters to a backup. Keep gallery/motion and publication behavior unchanged.
+
+### 4. Validation & Error Matrix
+
+| Condition | Behavior |
+| --- | --- |
+| Missing bugpk key | Skip both new sources; retain optional ifphp |
+| All usable sources exhausted/absent | HTTP 502 `PROVIDER_EXHAUSTED` |
+| HTTP 401/403 from a configured provider | Terminal `PROVIDER_ACCESS_DENIED` |
+| Invalid header characters in new key | Startup RuntimeError without secret value |
+| Invalid/conflicting explicit ID, malformed extra or long-link mismatch | Reject payload with `PARSE_FAILED`; ordinary provider failover remains bounded |
+| HTTP 200 with non-200 business code or non-object data | `PROVIDER_UNAVAILABLE`, never success |
+| Transient HTTP failure | At most two provider attempts, sharing original deadline |
+| Recoverable ordinary-video preflight failure with explicit ID | Try at most the next two original backup positions |
+| Unsafe source / 429 / cancellation in candidate preflight | Propagate, never select a backup |
+| Candidate deadline exhausted | `UPSTREAM_TIMEOUT`, no later candidate/provider |
+| Oversized or QuickTime main source | Remains rejected; only separately preflighted MP4 backup may succeed |
+
+### 5. Good / Base / Bad Cases
+
+Good: new dyjx returns `extra.aweme_id`, matching requested identity, and complete
+valid media. Base: absent bugpk key and configured ifphp successfully parse. Bad:
+replacing the legacy origin globally, reusing caller keys or accepting an ID conflict.
+
+### 6. Tests Required
+
+`tests/test_providers.py` must prove exact order/origins, header isolation, absent-key
+skipping, terminal gateway auth envelopes, bounded retries/deadline cancellation,
+nested/top-level/conflicting/malformed identity, long-link mismatch, request trailing
+space/cache equivalence, unchanged other-platform paths, unsafe media rejection and
+no native fallback. `tests/test_config.py` covers independent optional environment
+configuration, secret-safe repr and header-value validation. Retain media/pairing,
+publication and telemetry regressions. Add real-preflight synthetic QuickTime and
+oversized main failures, disguised `.mp4`, main/backup order, first-two-position
+limits, no-ID prohibition, pre-I/O identity rejection, candidate/provider safety
+propagation, cancellation cleanup, total deadline and bounded provider exhaustion.
+Real local checks must separately prove both authorized samples and independent complete MP4 reads; prefixes are insufficient.
+
+### 7. Wrong vs Correct
+
+Wrong: change `api.bugpk.com` globally or assume free means anonymous access.
+Correct: fixed Douyin-only mappings with an independent server header key, and
+preserved legacy mappings for Bilibili/unknown. Wrong: read only top-level identity
+and silently ignore a nested conflict. Correct: validate and reconcile both explicit
+fields before media I/O. Wrong: accept QuickTime because a provider labels it MP4, or copy main metadata to a backup.
+Correct: keep source checks unchanged and preflight each bounded same-work candidate.

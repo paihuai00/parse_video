@@ -1,10 +1,10 @@
 # 统一 VPS 媒体解析与中转 API
 
-统一入口 `POST /api/v1/parse` 识别小红书、抖音、B站或既有通用分享链接。小红书保持现有匿名自解析；抖音在 VPS 内依次请求 bugpk `/douyin`、`/dyjx`、ifphp `/svparse`、bugpk `/short_videos`；B站使用 `/bilibili`、`/short_videos`；通用路径只调用固定 `/short_videos`。不接受客户端指定提供方，不新增原生抖音兜底。
+统一入口 `POST /api/v1/parse` 识别小红书、抖音、B站或既有通用分享链接。小红书保持现有匿名自解析；抖音在 VPS 内依次请求新站 `api.bugpk.cn/api/dyjx`、可选 ifphp `/svparse`、新站 `api.bugpk.cn/api/svparse`；B站仍通过旧站 `api.bugpk.com` 使用 `/bilibili`、`/short_videos`；通用路径只调用固定 `/short_videos`。不接受客户端指定提供方，不新增原生抖音兜底。
 
 开启 `MEDIA_PUBLICATION_ENABLED=true` 后，响应中的图片、视频、动态 MP4 和封面 `url` 直接返回 `MEDIA_PUBLIC_ORIGIN` 下的短期中转地址。客户端直接 GET，不需要额外申请下载地址。VPS 实时转发媒体，不保存完整文件或转码。默认关闭该开关用于分阶段上线；新客户端在关闭期间不得直接下载 CDN URL。
 
-完整配置、兼容和上线门槛见 [统一解析与媒体中转](docs/unified-vps-media.md)。本次实现只进行离线验证；第三方接口在实际 VPS 上的可达性、CDN完整文件及微信真机预览/相册行为尚未验证。原生抖音历史验收见 [原生抖音实现验收](docs/douyin/implementation-evidence-2026-10-20.md)，不代表迁移后的第三方链路已验收。
+完整配置、兼容和上线门槛见 [统一解析与媒体中转](docs/unified-vps-media.md)。抖音新站迁移的本地 Docker 与完整视频验收记录见任务验证文档；实际 VPS 可达性及微信真机预览/相册行为仍须独立验收。原生抖音历史验收见 [原生抖音实现验收](docs/douyin/implementation-evidence-2026-10-20.md)，不代表迁移后的第三方链路已验收。
 
 ## 快速开始
 
@@ -48,11 +48,13 @@ curl --request POST http://127.0.0.1:8000/api/v1/parse \
 
 ```sh
 cp .env.example .env
-# 编辑 .env，填写 XHS_API_KEY
+# 编辑 .env，填写 XHS_API_KEY；抖音新站还需独立的 BUGPK_API_KEY
 docker compose config --quiet
 docker compose build
 docker compose up -d
 ```
+
+抖音新站的 [原画接口文档](https://api.bugpk.cn/docs/2) 和 [聚合接口文档](https://api.bugpk.cn/docs/5) 标为免费，但要求账号 API Key。将其配置为服务端 `BUGPK_API_KEY`，只通过请求头发往固定新域名；不要复用调用方 `XHS_API_KEY`。抖音普通视频会对主源实际执行 MP4 预检；主源无法使用时，仅在有显式作品 ID 的同一响应内顺序尝试原始前两条备用源，大小与格式限制保持不变。缺失 Key 时跳过两个新站提供方，仍可使用已配置的 `IFPHP_API_KEY`；均不可用时返回 `PROVIDER_EXHAUSTED`。错误的已配置凭据返回 `PROVIDER_ACCESS_DENIED`，不会静默启用原生兜底。
 
 Compose 默认只绑定 `127.0.0.1:8000`，以 UID/GID `10001`、单 Uvicorn worker、只读文件系统运行。当前统一接口在服务端调用第三方抖音链。仓库保留的原生抖音代码及 Chromium 依赖与统一入口隔离，不会被静默接入新的兜底。其临时文件位于有界的 `/tmp` 或 `/home/app`。公网接入示例见 `deploy/nginx.conf.example`。
 

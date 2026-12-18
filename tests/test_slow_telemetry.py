@@ -226,7 +226,7 @@ async def test_provider_attempts_and_probe_are_aggregated_without_work_events(mo
     )
     trace = Trace(settings(telemetry_sample_rate=1), "parse", "caller")
     async with trace:
-        await ProviderAdapter(settings(), "douyin", http).parse(
+        await ProviderAdapter(settings(bugpk_api_key="synthetic"), "douyin", http).parse(
             "https://v.douyin.com/synthetic/", Deadline(5)
         )
     assert len(trace.attempts) == 2

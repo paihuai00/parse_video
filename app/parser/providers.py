@@ -24,9 +24,17 @@ from app.services.telemetry import attempt as observe_attempt
 from app.services.telemetry import stage
 
 PROVIDERS = {
-    "douyin": ("douyin", "dyjx", "ifphp", "short_videos"),
+    "douyin": ("bugpk_dyjx", "ifphp", "bugpk_svparse"),
     "bilibili": ("bilibili", "short_videos"),
     "unknown": ("short_videos",),
+}
+
+ENDPOINTS = {
+    "bugpk_dyjx": "https://api.bugpk.cn/api/dyjx",
+    "bugpk_svparse": "https://api.bugpk.cn/api/svparse",
+    "ifphp": "https://api-new.ifphp.com/api/svparse",
+    "bilibili": "https://api.bugpk.com/api/bilibili",
+    "short_videos": "https://api.bugpk.com/api/short_videos",
 }
 
 
@@ -55,6 +63,26 @@ def _url(value: object) -> str:
             value.get("url") or value.get("src") or value.get("image") or value.get("origin")
         )
     return ""
+
+
+def _douyin_identity(data: dict[str, Any]) -> str | None:
+    extra = data.get("extra")
+    if extra is not None and not isinstance(extra, dict):
+        raise AppError("PARSE_FAILED", 502)
+    identities: list[str] = []
+    for value in (data.get("aweme_id"), (extra or {}).get("aweme_id")):
+        if value is None:
+            continue
+        if (
+            not isinstance(value, str | int)
+            or isinstance(value, bool)
+            or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", str(value))
+        ):
+            raise AppError("PARSE_FAILED", 502)
+        identities.append(str(value))
+    if len(set(identities)) > 1:
+        raise AppError("PARSE_FAILED", 502)
+    return identities[0] if identities else None
 
 
 def _align_compact_motion(images: list[str], motion: list[object]) -> list[object]:
@@ -104,7 +132,7 @@ class ProviderAdapter:
                             with stage("provider_fetch"):
                                 data = await self.fetch(provider, raw_url)
                             with stage("normalize"):
-                                result = await self.normalize(data, raw_url)
+                                result = await self.normalize(data, raw_url, deadline)
                             deadline.remaining()
                             return result
                 except AppError as exc:
@@ -131,13 +159,16 @@ class ProviderAdapter:
 
     async def fetch(self, provider: str, raw_url: str) -> dict[str, Any]:
         headers = [(b"Accept", b"application/json"), (b"Accept-Encoding", b"identity")]
+        key = ""
         if provider == "ifphp":
-            if not self.settings.ifphp_api_key:
+            key = self.settings.ifphp_api_key
+        elif provider in {"bugpk_dyjx", "bugpk_svparse"}:
+            key = self.settings.bugpk_api_key
+        if provider in {"bugpk_dyjx", "bugpk_svparse", "ifphp"}:
+            if not key:
                 raise AppError("PROVIDER_UNAVAILABLE", 503)
-            endpoint = "https://api-new.ifphp.com/api/svparse"
-            headers.append((b"X-API-Key", self.settings.ifphp_api_key.encode("ascii")))
-        else:
-            endpoint = f"https://api.bugpk.com/api/{provider}"
+            headers.append((b"X-API-Key", key.encode("ascii")))
+        endpoint = ENDPOINTS[provider]
         async with self.http.stream(
             "GET", endpoint + "?" + urlencode({"url": raw_url}), headers
         ) as response:
@@ -169,7 +200,22 @@ class ProviderAdapter:
                 raise AppError("PROVIDER_UNAVAILABLE", 502)
             return payload["data"]  # type: ignore[no-any-return]
 
-    async def normalize(self, data: dict[str, Any], raw_url: str) -> InternalNote:
+    async def normalize(
+        self, data: dict[str, Any], raw_url: str, deadline: Deadline | None = None
+    ) -> InternalNote:
+        # Only explicit provider identities; never hash a share token into a fake ID.
+        identity = _douyin_identity(data) if self.platform == "douyin" else data.get("bvid")
+        note_id = (
+            str(identity)
+            if isinstance(identity, str | int) and not isinstance(identity, bool)
+            else None
+        )
+        if note_id is not None and not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", note_id):
+            raise AppError("PARSE_FAILED", 502)
+        if self.platform == "douyin":
+            target_id = parse_douyin_url(raw_url).item_id
+            if target_id and note_id and target_id != note_id:
+                raise AppError("PARSE_FAILED", 502)
         image_values = data.get("images") or []
         if not isinstance(image_values, list) or len(image_values) > 128:
             raise AppError("MEDIA_NOT_FOUND", 502)
@@ -213,7 +259,18 @@ class ProviderAdapter:
             slots.append(InternalImage(image, None, None, i + 1, live_video))
         video_url = _url(data.get("url"))
         is_gallery = _text(data.get("type")).lower() in {"image", "images", "live"}
-        videos = () if is_gallery or not video_url else (await self.video(video_url),)
+        videos: tuple[InternalVideo, ...] = ()
+        if not is_gallery and video_url:
+            if self.platform == "douyin" and not images and not motion:
+                video = await self.select_douyin_video(
+                    data,
+                    video_url,
+                    note_id,
+                    deadline or Deadline(self.settings.request_timeout_seconds),
+                )
+            else:
+                video = await self.video(video_url)
+            videos = (video,)
         if not videos and not slots:
             raise AppError("MEDIA_NOT_FOUND", 502)
         # The public union cannot express unrelated mixed top-level media.
@@ -224,19 +281,6 @@ class ProviderAdapter:
         if cover_url and videos:
             validate_media_url(cover_url, self.platform, "image")
             cover = InternalCover(cover_url, None, None)
-        # Only explicit provider identities; never hash a share token into a fake ID.
-        identity = data.get("aweme_id") if self.platform == "douyin" else data.get("bvid")
-        note_id = (
-            str(identity)
-            if isinstance(identity, str | int) and not isinstance(identity, bool)
-            else None
-        )
-        if note_id is not None and not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", note_id):
-            raise AppError("PARSE_FAILED", 502)
-        if self.platform == "douyin":
-            target_id = parse_douyin_url(raw_url).item_id
-            if target_id and note_id and target_id != note_id:
-                raise AppError("PARSE_FAILED", 502)
         author_value = data.get("author")
         author = author_value if isinstance(author_value, dict) else {}
         user_value = data.get("user")
@@ -264,10 +308,50 @@ class ProviderAdapter:
             avatar,
         )
 
-    async def video(self, url: str) -> InternalVideo:
+    async def select_douyin_video(
+        self, data: dict[str, Any], main_url: str, note_id: str | None, deadline: Deadline
+    ) -> InternalVideo:
+        candidates = [main_url]
+        backups = data.get("video_backup")
+        if note_id and isinstance(backups, list):
+            # Bound original positions, not the first two usable entries after filtering.
+            candidates.extend(
+                _url(item.get("url")) if isinstance(item, dict) else "" for item in backups[:2]
+            )
+        last_error: Exception | None = None
+        for url in candidates:
+            deadline.remaining()
+            if not url:
+                continue
+            try:
+                async with asyncio.timeout(deadline.remaining()):
+                    video = await self.video(url, probe=True)
+                deadline.remaining()
+                return video
+            except AppError as exc:
+                if exc.code not in {
+                    "MEDIA_UPSTREAM_BAD_RESPONSE",
+                    "MEDIA_UPSTREAM_REJECTED",
+                    "MEDIA_UPSTREAM_TIMEOUT",
+                }:
+                    raise
+                last_error = exc
+            except (
+                httpcore.NetworkError,
+                httpcore.ProtocolError,
+                httpcore.TimeoutException,
+                TimeoutError,
+            ) as exc:
+                last_error = exc
+            deadline.remaining()
+        if last_error is not None:
+            raise last_error
+        raise AppError("MEDIA_NOT_FOUND", 502)
+
+    async def video(self, url: str, *, probe: bool = False) -> InternalVideo:
         validate_media_url(url, self.platform, "video")
         # Positive evidence for ambiguous provider URLs, not merely a declared type.
-        if not urlsplit(url).path.lower().endswith(".mp4"):
+        if probe or not urlsplit(url).path.lower().endswith(".mp4"):
             with stage("media_probe"):
                 async with open_media_source(self.http, self.settings, url, self.platform, "video"):
                     pass

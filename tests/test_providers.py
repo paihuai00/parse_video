@@ -5,8 +5,9 @@ from __future__ import annotations
 import asyncio
 import json
 from dataclasses import replace
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
+import httpcore
 import pytest
 
 from app.config import Settings
@@ -30,7 +31,9 @@ def public_dns(monkeypatch):
 
 
 def config(**kwargs):
-    return replace(Settings(api_key="test", environment="test"), **kwargs)
+    return replace(
+        Settings(api_key="test", environment="test", bugpk_api_key="bugpk-only"), **kwargs
+    )
 
 
 def payload(data=None, code=200):
@@ -40,25 +43,28 @@ def payload(data=None, code=200):
     )
 
 
-async def test_douyin_order_and_ifphp_credential_stays_server_side():
-    http = FakeHTTP([payload(code=500), payload(code=500), payload()])
-    adapter = ProviderAdapter(config(ifphp_api_key="server-only"), "douyin", http)
+async def test_douyin_order_and_credentials_stay_on_their_fixed_origins():
+    http = FakeHTTP([payload(code=500), payload(code=500), payload(), response(MP4, b"video/mp4")])
+    adapter = ProviderAdapter(config(ifphp_api_key="ifphp-only"), "douyin", http)
     result = await adapter.parse(DOUYIN, Deadline(2))
     assert result.kind == "video" and result.note_id is None
-    assert [urlsplit(call[1]).path for call in http.calls] == [
-        "/api/douyin",
-        "/api/dyjx",
-        "/api/svparse",
+    assert [call[1].split("?")[0] for call in http.calls[:-1]] == [
+        "https://api.bugpk.cn/api/dyjx",
+        "https://api-new.ifphp.com/api/svparse",
+        "https://api.bugpk.cn/api/svparse",
     ]
-    assert all(parse_qs(urlsplit(call[1]).query)["url"] == [DOUYIN] for call in http.calls)
-    assert (b"X-API-Key", b"server-only") in http.calls[-1][2]
-    assert not any(key == b"X-API-Key" for key, _ in http.calls[0][2])
+    for call, key in zip(
+        http.calls[:-1], [b"bugpk-only", b"ifphp-only", b"bugpk-only"], strict=True
+    ):
+        assert parse_qs(urlsplit(call[1]).query) == {"url": [DOUYIN]}
+        assert (b"X-API-Key", key) in call[2]
+        assert (b"X-API-Key", b"test") not in call[2]
 
 
 @pytest.mark.parametrize(
     "platform,source,paths",
     [
-        ("douyin", DOUYIN, ["/api/douyin", "/api/dyjx", "/api/short_videos"]),
+        ("douyin", DOUYIN, ["/api/dyjx", "/api/svparse"]),
         ("bilibili", "https://b23.tv/synthetic", ["/api/bilibili", "/api/short_videos"]),
         ("unknown", "https://public.example/share", ["/api/short_videos"]),
     ],
@@ -71,11 +77,11 @@ async def test_exhaustion_and_missing_ifphp_do_not_use_native_adapter(platform, 
 
 
 async def test_transient_retry_is_bounded_within_one_deadline():
-    http = FakeHTTP([response(status=503), payload()])
+    http = FakeHTTP([response(status=503), payload(), response(MP4, b"video/mp4")])
     assert (
         await ProviderAdapter(config(), "douyin", http).parse(DOUYIN, Deadline(2))
     ).kind == "video"
-    assert len(http.calls) == 2 and http.calls[0][1] == http.calls[1][1]
+    assert len(http.calls) == 3 and http.calls[0][1] == http.calls[1][1]
 
 
 async def test_provider_authentication_failure_is_terminal():
@@ -97,18 +103,18 @@ async def test_deadline_cancels_http_without_starting_another_provider():
 
     with pytest.raises(AppError, match="UPSTREAM_TIMEOUT"):
         await Slow(config(), "douyin").parse(DOUYIN, Deadline(0.01))
-    assert cancelled == ["douyin"]
+    assert cancelled == ["bugpk_dyjx"]
 
 
 async def test_provider_json_size_is_bounded_before_decode():
     http = FakeHTTP([payload()])
     adapter = ProviderAdapter(config(provider_max_json_bytes=2), "douyin", http)
     with pytest.raises(AppError, match="PROVIDER_UNAVAILABLE"):
-        await adapter.fetch("douyin", DOUYIN)
+        await adapter.fetch("bugpk_dyjx", DOUYIN)
     assert http.closed == 1
 
 
-@pytest.mark.parametrize("provider", ["douyin", "dyjx", "ifphp", "short_videos"])
+@pytest.mark.parametrize("provider", ["bugpk_dyjx", "ifphp", "bugpk_svparse"])
 async def test_all_douyin_sources_preserve_motion_metadata(provider):
     http = FakeHTTP(
         [
@@ -223,9 +229,11 @@ async def test_douyin_arbitrary_domains_normalize_publish_and_relay_all_media(ki
         data.update(url=video, cover=cover)
     else:
         data.update(images=[image], live_photo=[{"image": image, "video": video}])
-    provider_http = FakeHTTP([payload(data)])
+    provider_http = FakeHTTP(
+        [payload(data), *([response(MP4, b"video/mp4")] if kind == "video" else [])]
+    )
     result = await ProviderAdapter(config(), "douyin", provider_http).parse(DOUYIN, Deadline(2))
-    assert len(provider_http.calls) == 1
+    assert len(provider_http.calls) == (2 if kind == "video" else 1)
     relay_config = settings()
     app = create_app(relay_config)
     publication = app.state.media_tickets.publish(result, "douyin")
@@ -259,9 +267,9 @@ async def test_douyin_arbitrary_domains_normalize_publish_and_relay_all_media(ki
 
 
 async def test_douyin_still_omits_syntactically_invalid_optional_avatar():
-    result = await ProviderAdapter(config(), "douyin").normalize(
-        {"url": VIDEO, "author": {"avatar": "https://127.0.0.1/avatar.png"}}, DOUYIN
-    )
+    result = await ProviderAdapter(
+        config(), "douyin", FakeHTTP([response(MP4, b"video/mp4")])
+    ).normalize({"url": VIDEO, "author": {"avatar": "https://127.0.0.1/avatar.png"}}, DOUYIN)
     assert result.author_avatar is None
 
 
@@ -372,3 +380,390 @@ async def test_explicit_douyin_identity_mismatch_is_rejected():
 )
 def test_platform_dispatch(url, platform):
     assert detect_platform(url) == platform
+
+
+@pytest.mark.parametrize(
+    "platform,source",
+    [("bilibili", "https://b23.tv/synthetic"), ("unknown", "https://public.example/share")],
+)
+async def test_other_platforms_keep_legacy_origin_without_provider_credentials(platform, source):
+    http = FakeHTTP([payload(code=500), payload(code=500)])
+    with pytest.raises(AppError, match="PROVIDER_EXHAUSTED"):
+        await ProviderAdapter(config(ifphp_api_key="ifphp-only"), platform, http).parse(
+            source, Deadline(2)
+        )
+    assert all(urlsplit(call[1]).hostname == "api.bugpk.com" for call in http.calls)
+    assert all(not any(key == b"X-API-Key" for key, _ in call[2]) for call in http.calls)
+    assert all(parse_qs(urlsplit(call[1]).query) == {"url": [source]} for call in http.calls)
+
+
+@pytest.mark.parametrize("ifphp_key", ["", "ifphp-only"])
+async def test_missing_bugpk_key_skips_both_new_sources_without_native_fallback(
+    monkeypatch, ifphp_key
+):
+    from app.parser.adapters import DouyinAdapter
+
+    async def forbidden_native(*args):
+        pytest.fail("native fallback must stay isolated")
+
+    monkeypatch.setattr(DouyinAdapter, "parse", forbidden_native)
+    http = FakeHTTP([payload(), response(MP4, b"video/mp4")] if ifphp_key else [])
+    adapter = ProviderAdapter(config(bugpk_api_key="", ifphp_api_key=ifphp_key), "douyin", http)
+    if ifphp_key:
+        assert (await adapter.parse(DOUYIN, Deadline(2))).kind == "video"
+        assert [call[1].split("?")[0] for call in http.calls[:-1]] == [
+            "https://api-new.ifphp.com/api/svparse"
+        ]
+        assert (b"X-API-Key", b"ifphp-only") in http.calls[0][2]
+    else:
+        with pytest.raises(AppError, match="PROVIDER_EXHAUSTED"):
+            await adapter.parse(DOUYIN, Deadline(2))
+        assert not http.calls
+
+
+@pytest.mark.parametrize("status", [401, 403])
+async def test_new_gateway_auth_envelope_is_terminal_before_json_decode(status):
+    http = FakeHTTP(
+        [
+            response(
+                json.dumps({"code": -1, "data": None, "error": "missing key"}).encode(),
+                b"application/json",
+                status=status,
+            )
+        ]
+    )
+    with pytest.raises(AppError, match="PROVIDER_ACCESS_DENIED"):
+        await ProviderAdapter(config(ifphp_api_key="ifphp-only"), "douyin", http).parse(
+            DOUYIN, Deadline(2)
+        )
+    assert len(http.calls) == 1 and http.closed == 1
+
+
+async def test_new_gateway_transient_retry_is_bounded_before_optional_ifphp():
+    http = FakeHTTP(
+        [response(status=429), response(status=503), payload(), response(MP4, b"video/mp4")]
+    )
+    result = await ProviderAdapter(config(ifphp_api_key="ifphp-only"), "douyin", http).parse(
+        DOUYIN, Deadline(2)
+    )
+    assert result.kind == "video"
+    assert [urlsplit(call[1]).hostname for call in http.calls[:-1]] == [
+        "api.bugpk.cn",
+        "api.bugpk.cn",
+        "api-new.ifphp.com",
+    ]
+
+
+@pytest.mark.parametrize(
+    "identities",
+    [
+        {},
+        {"extra": {}},
+        {"extra": None},
+        {"aweme_id": None},
+        {"aweme_id": "7000000000000000001"},
+        {"extra": {"aweme_id": "7000000000000000001"}},
+        {"aweme_id": 7000000000000000001, "extra": {"aweme_id": "7000000000000000001"}},
+    ],
+)
+async def test_douyin_nested_identity_and_compatible_top_level(identities):
+    result = await ProviderAdapter(
+        config(), "douyin", FakeHTTP([response(MP4, b"video/mp4")])
+    ).normalize({"url": VIDEO, **identities}, DOUYIN)
+    expected = (
+        "7000000000000000001"
+        if identities.get("aweme_id") or (identities.get("extra") or {}).get("aweme_id")
+        else None
+    )
+    assert result.note_id == expected
+
+
+@pytest.mark.parametrize(
+    "identities",
+    [
+        {"extra": []},
+        {"extra": "invalid"},
+        {"extra": {"aweme_id": True}},
+        {"aweme_id": False},
+        {"extra": {"aweme_id": 1.5}},
+        {"extra": {"aweme_id": {}}},
+        {"extra": {"aweme_id": []}},
+        {"extra": {"aweme_id": ""}},
+        {"extra": {"aweme_id": "bad/id"}},
+        {"extra": {"aweme_id": "x" * 129}},
+        {"aweme_id": "7000000000000000001", "extra": {"aweme_id": "7000000000000000002"}},
+        {"aweme_id": True, "extra": {"aweme_id": "7000000000000000001"}},
+    ],
+)
+async def test_invalid_or_conflicting_douyin_identity_is_rejected(identities):
+    with pytest.raises(AppError, match="PARSE_FAILED"):
+        await ProviderAdapter(config(), "douyin").normalize({"url": VIDEO, **identities}, DOUYIN)
+
+
+async def test_new_gateway_nested_identity_cannot_substitute_requested_long_link():
+    with pytest.raises(AppError, match="PARSE_FAILED"):
+        await ProviderAdapter(config(), "douyin").normalize(
+            {"url": VIDEO, "extra": {"aweme_id": "7000000000000000002"}},
+            "https://www.douyin.com/video/7000000000000000001",
+        )
+
+
+def test_real_request_schema_whitespace_cache_and_nested_identity():
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    http = FakeHTTP(
+        [
+            payload({"type": "video", "url": VIDEO, "extra": {"aweme_id": "7000000000000000001"}}),
+            response(MP4, b"video/mp4"),
+        ]
+    )
+    app = create_app(config())
+    app.state.parse_service.adapters["douyin"] = ProviderAdapter(config(), "douyin", http)
+    with TestClient(app) as client:
+        responses = [
+            client.post("/api/v1/parse", headers={"X-API-Key": "test"}, json={"url": url})
+            for url in [DOUYIN, DOUYIN + " "]
+        ]
+    for result in responses:
+        assert result.status_code == 200
+        data = result.json()["data"]
+        assert data["platform"] == "douyin" and data["note_id"] == "7000000000000000001"
+        assert len(data["videos"]) == 1 and data["images"] == []
+        assert "bugpk-only" not in result.text
+    assert not responses[0].json()["meta"]["cache"]["hit"]
+    assert responses[1].json()["meta"]["cache"]["hit"]
+    assert len(http.calls) == 2
+    assert parse_qs(urlsplit(http.calls[0][1]).query) == {"url": [DOUYIN]}
+
+
+PRIMARY = "https://media.example/main.mp4"
+BACKUPS = [f"https://media.example/backup-{i}.mp4" for i in range(4)]
+QT = b"\x00\x00\x00\x14ftypqt  \x00\x00\x02\x00qt  "
+
+
+def video_data(**changes):
+    return {
+        "type": "video",
+        "url": PRIMARY,
+        "extra": {"aweme_id": "7000000000000000001"},
+        "video_backup": [{"url": url, "width": 1, "size": 2} for url in BACKUPS],
+        **changes,
+    }
+
+
+def oversized_video():
+    return (200, [(b"content-type", b"video/mp4"), (b"content-length", b"209715201")], [MP4])
+
+
+def source_fault(exc):
+    return (200, [(b"content-type", b"video/mp4")], [exc])
+
+
+@pytest.mark.parametrize(
+    "main",
+    [
+        response(QT, b"video/mp4"),
+        oversized_video(),
+        response(b"<html>denied</html>", b"text/html"),
+        response(status=403),
+        response(status=206),
+    ],
+)
+async def test_douyin_main_rejected_by_real_preflight_selects_same_work_backup(main):
+    http = FakeHTTP([main, response(MP4, b"video/mp4")])
+    result = await ProviderAdapter(config(), "douyin", http).normalize(
+        video_data(width=999, size=999), DOUYIN
+    )
+    assert [call[1] for call in http.calls] == [PRIMARY, BACKUPS[0]]
+    assert result.note_id == "7000000000000000001"
+    selected = result.videos[0]
+    assert selected.url == BACKUPS[0]
+    assert (
+        selected.source_width
+        is selected.source_height
+        is selected.size_bytes
+        is selected.codec
+        is selected.quality
+        is None
+    )
+    assert http.closed == 2
+    assert all(not any(key == b"X-API-Key" for key, _ in call[2]) for call in http.calls)
+
+
+async def test_readable_main_wins_before_backups_even_with_mp4_suffix():
+    http = FakeHTTP([response(MP4, b"video/mp4")])
+    result = await ProviderAdapter(config(), "douyin", http).normalize(video_data(), DOUYIN)
+    assert result.videos[0].url == PRIMARY
+    assert [call[1] for call in http.calls] == [PRIMARY]
+
+
+async def test_first_two_original_backup_positions_bound_candidates():
+    http = FakeHTTP(
+        [response(QT, b"video/mp4"), response(QT, b"video/mp4"), response(MP4, b"video/mp4")]
+    )
+    result = await ProviderAdapter(config(), "douyin", http).normalize(video_data(), DOUYIN)
+    assert result.videos[0].url == BACKUPS[1]
+    assert [call[1] for call in http.calls] == [PRIMARY, *BACKUPS[:2]]
+
+
+@pytest.mark.parametrize(
+    "backups,expected_calls",
+    [
+        ([{}, {"url": BACKUPS[1]}, {"url": BACKUPS[2]}], [PRIMARY, BACKUPS[1]]),
+        ([{"url": u} for u in BACKUPS], [PRIMARY, *BACKUPS[:2]]),
+    ],
+)
+async def test_candidate_failure_never_scans_past_first_two_original_entries(
+    backups, expected_calls
+):
+    http = FakeHTTP([response(QT, b"video/mp4") for _ in expected_calls])
+    with pytest.raises(AppError, match="MEDIA_UPSTREAM_BAD_RESPONSE"):
+        await ProviderAdapter(config(), "douyin", http).normalize(
+            video_data(video_backup=backups), DOUYIN
+        )
+    assert [call[1] for call in http.calls] == expected_calls
+    assert http.closed == len(expected_calls)
+
+
+async def test_absent_identity_forbids_backup_after_unreadable_main():
+    http = FakeHTTP([response(QT, b"video/mp4")])
+    with pytest.raises(AppError, match="MEDIA_UPSTREAM_BAD_RESPONSE"):
+        await ProviderAdapter(config(), "douyin", http).normalize(video_data(extra={}), DOUYIN)
+    assert [call[1] for call in http.calls] == [PRIMARY]
+
+
+@pytest.mark.parametrize(
+    "changes,raw_url",
+    [
+        ({"aweme_id": "7000000000000000002"}, DOUYIN),
+        ({"extra": {"aweme_id": True}}, DOUYIN),
+        ({}, "https://www.douyin.com/video/7000000000000000002"),
+    ],
+)
+async def test_identity_failure_precedes_all_media_io(changes, raw_url):
+    http = FakeHTTP([])
+    with pytest.raises(AppError, match="PARSE_FAILED"):
+        await ProviderAdapter(config(), "douyin", http).normalize(video_data(**changes), raw_url)
+    assert not http.calls
+
+
+@pytest.mark.parametrize(
+    "error", [AppError("MEDIA_SOURCE_INVALID", 400), AppError("MEDIA_SOURCE_FORBIDDEN", 403)]
+)
+async def test_unsafe_media_never_switches_candidate_or_provider(error):
+    http = FakeHTTP([payload(video_data()), source_fault(error)])
+    with pytest.raises(AppError, match=error.code):
+        await ProviderAdapter(config(), "douyin", http).parse(DOUYIN, Deadline(2))
+    assert [call[1].split("?")[0] for call in http.calls] == [
+        "https://api.bugpk.cn/api/dyjx",
+        PRIMARY,
+    ]
+
+
+async def test_unsafe_backup_does_not_skip_to_later_backup():
+    http = FakeHTTP([response(QT, b"video/mp4")])
+    with pytest.raises(AppError, match="MEDIA_SOURCE_INVALID"):
+        await ProviderAdapter(config(), "douyin", http).normalize(
+            video_data(
+                video_backup=[{"url": "https://127.0.0.1/private.mp4"}, {"url": BACKUPS[1]}]
+            ),
+            DOUYIN,
+        )
+    assert [call[1] for call in http.calls] == [PRIMARY]
+
+
+async def test_media_429_does_not_switch_candidates():
+    http = FakeHTTP([response(status=429)])
+    with pytest.raises(AppError, match="MEDIA_RATE_LIMITED"):
+        await ProviderAdapter(config(), "douyin", http).normalize(video_data(), DOUYIN)
+    assert len(http.calls) == 1
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        AppError("MEDIA_UPSTREAM_TIMEOUT", 504),
+        httpcore.ReadTimeout(),
+        httpcore.ReadError(),
+        httpcore.RemoteProtocolError(),
+    ],
+)
+async def test_recoverable_source_fault_uses_backup_without_candidate_retry(fault):
+    http = FakeHTTP([source_fault(fault), response(MP4, b"video/mp4")])
+    result = await ProviderAdapter(config(), "douyin", http).normalize(
+        video_data(), DOUYIN, Deadline(2)
+    )
+    assert result.videos[0].url == BACKUPS[0] and http.closed == 2
+    assert [call[1] for call in http.calls] == [PRIMARY, BACKUPS[0]]
+
+
+async def test_all_candidate_failures_use_only_bounded_existing_provider_chain():
+    http = FakeHTTP(
+        [
+            payload(video_data()),
+            *[response(QT, b"video/mp4") for _ in range(3)],
+            payload(video_data()),
+            *[response(QT, b"video/mp4") for _ in range(3)],
+        ]
+    )
+    with pytest.raises(AppError, match="PROVIDER_EXHAUSTED"):
+        await ProviderAdapter(config(), "douyin", http).parse(DOUYIN, Deadline(2))
+    assert [call[1] for call in http.calls] == [
+        "https://api.bugpk.cn/api/dyjx?" + urlencode({"url": DOUYIN}),
+        PRIMARY,
+        *BACKUPS[:2],
+        "https://api.bugpk.cn/api/svparse?" + urlencode({"url": DOUYIN}),
+        PRIMARY,
+        *BACKUPS[:2],
+    ]
+    assert http.closed == 8
+
+
+@pytest.mark.parametrize("cancel", [True, False])
+async def test_media_candidate_cancellation_or_total_deadline_cleans_up_without_backup(cancel):
+    from contextlib import asynccontextmanager
+
+    started = asyncio.Event()
+    closed = []
+
+    class BlockingSource(FakeHTTP):
+        @asynccontextmanager
+        async def stream(self, method, url, headers=None):
+            self.calls.append((method, url, headers))
+
+            async def chunks():
+                started.set()
+                await asyncio.Event().wait()
+                yield MP4
+
+            try:
+                yield httpcore.Response(
+                    200, headers=[(b"content-type", b"video/mp4")], content=chunks()
+                )
+            finally:
+                closed.append(url)
+
+    http = BlockingSource([])
+    adapter = ProviderAdapter(config(), "douyin", http)
+    task = asyncio.create_task(
+        adapter.normalize(video_data(), DOUYIN, Deadline(2 if cancel else 0.01))
+    )
+    await started.wait()
+    if cancel:
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    else:
+        with pytest.raises(AppError, match="UPSTREAM_TIMEOUT"):
+            await task
+    assert closed == [PRIMARY] and [call[1] for call in http.calls] == [PRIMARY]
+
+
+async def test_gallery_never_borrows_top_level_backup_video():
+    http = FakeHTTP([])
+    result = await ProviderAdapter(config(), "douyin", http).normalize(
+        video_data(type="image", images=[IMAGE], url=None), DOUYIN
+    )
+    assert not result.videos and len(result.images) == 1 and not http.calls
