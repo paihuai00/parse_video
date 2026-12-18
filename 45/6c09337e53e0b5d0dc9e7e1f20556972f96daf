@@ -1,0 +1,25 @@
+.trellis/tasks/archive/2026-12/12-18-fix-douyin-provider-availability/deployment.md
+  s_f4021c56c5c237::t_070edd4f6caddd 3-9
+.trellis/tasks/archive/2026-12/12-18-fix-douyin-provider-availability/timeout-extension.md
+  s_f4021c56c5c237::t_2818568bdec4e6 90-153
+.trellis/tasks/archive/2026-12/12-18-fix-douyin-provider-availability/validation.md
+  s_f4021c56c5c237::t_759566660de6c5 228-246
+.trellis/tasks/archive/2026-12/12-18-fix-douyin-provider-availability/task.json
+  s_f4021c56c5c237::t_8c9caeb080d2cb 24,31-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612172125.163",
+  "base_commit_sha": "456c09337e53e0b5d0dc9e7e1f20556972f96daf",
+  "prompts": {},
+  "sessions": {
+    "s_f4021c56c5c237": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28479-5f6e-7671-8bb2-2cefe903c91e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "cuishuxiang <307292568@qq.com>"
+    }
+  }
+}
