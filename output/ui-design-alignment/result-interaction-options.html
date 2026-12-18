@@ -1,0 +1,214 @@
+<div id="result-flow-design">
+  <div class="viz-carousel viz-dotted-background" aria-label="解析后交互方案" data-previous-label="上一方案" data-next-label="下一方案">
+    <section data-variant="独立结果页" aria-label="独立结果页方案">
+      <div class="rf-stage" data-layout="page">
+        <div class="rf-caption"><strong>独立结果页 · 推荐</strong><span>预览独占一页，保存操作固定在底部</span></div>
+        <div class="rf-phone" aria-label="独立结果页交互预览"></div>
+        <div class="rf-tradeoff">阅读空间最大；返回输入页继续解析。改造成本：中。</div>
+      </div>
+    </section>
+    <section data-variant="上拉结果面板" aria-label="上拉结果面板方案" hidden>
+      <div class="rf-stage" data-layout="sheet">
+        <div class="rf-caption"><strong>上拉结果面板</strong><span>结果覆盖在输入页上，关闭后继续粘贴</span></div>
+        <div class="rf-phone" aria-label="上拉结果面板交互预览"></div>
+        <div class="rf-tradeoff">回到输入最快；长内容需展开面板。改造成本：中高。</div>
+      </div>
+    </section>
+    <section data-variant="原页展开工作区" aria-label="原页展开工作区方案" hidden>
+      <div class="rf-stage" data-layout="inline">
+        <div class="rf-caption"><strong>原页展开工作区</strong><span>链接收成一行，点开就能继续输入</span></div>
+        <div class="rf-phone" aria-label="原页展开工作区交互预览"></div>
+        <div class="rf-tradeoff">保留当前页面习惯；需要兼顾输入与结果的高度。改造成本：低中。</div>
+      </div>
+    </section>
+  </div>
+</div>
+<style>
+  #result-flow-design { color-scheme: light; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  #result-flow-design .rf-stage { min-height: 840px; padding: 20px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 18px; color: #25324a; }
+  #result-flow-design .rf-caption { display: flex; flex-direction: column; gap: 6px; text-align: center; font-size: 14px; line-height: 1.5; padding: 0 12px; }
+  #result-flow-design .rf-caption strong { font-size: 18px; font-weight: 500; }
+  #result-flow-design .rf-caption span,#result-flow-design .rf-tradeoff { color: #65718b; font-size: 13px; line-height: 1.6; }
+  #result-flow-design .rf-tradeoff { text-align: center; max-width: 390px; }
+  #result-flow-design .rf-phone { --rf-gap: 24px; position: relative; width: min(390px,100%); height: 700px; background: #f5f7fa; border: 1px solid #dce2ed; border-radius: 32px; overflow: hidden; box-shadow: 0 14px 35px #25324a14; display: flex; flex-direction: column; font-size: 14px; line-height: 1.55; }
+  #result-flow-design .rf-phone * { box-sizing: border-box; }
+  #result-flow-design button,#result-flow-design textarea { font: inherit; }
+  #result-flow-design button { color: inherit; border: 0; margin: 0; background: transparent; padding: 10px 12px; min-height: 44px; border-radius: 12px; }
+  #result-flow-design button:disabled { background: #e8e1fa; color: #493581; }
+  #result-flow-design .rf-system { padding: 13px 24px 7px; font-size: 12px; display: flex; justify-content: space-between; flex: none; }
+  #result-flow-design .rf-nav { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; flex: none; }
+  #result-flow-design .rf-nav strong { font-weight: 500; font-size: 16px; }
+  #result-flow-design .rf-capsule { border: 1px solid #dce2ed; border-radius: 24px; padding: 3px 12px; letter-spacing: 3px; font-size: 16px; background: #fff; }
+  #result-flow-design .rf-text-action { color: #6652bd; font-weight: 500; }
+  #result-flow-design .rf-top { padding: 3px 20px 18px; display: flex; justify-content: space-between; align-items: center; }
+  #result-flow-design .rf-source-tag { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #65718b; }
+  #result-flow-design .rf-source-dot { width: 7px; height: 7px; border-radius: 50%; background: #6652bd; }
+  #result-flow-design .rf-result { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: #f5f7fa; }
+  #result-flow-design .rf-preview { margin: 0 20px; }
+  #result-flow-design .rf-media { position: relative; display: block; width: 100%; text-align: left; height: 240px; border-radius: 22px; overflow: hidden; padding: 24px; background: #e9e5fc; color: #2c2955; }
+  #result-flow-design .rf-poster-eyebrow { font-size: 11px; letter-spacing: 2px; color: #69638e; }
+  #result-flow-design .rf-poster-title { font-size: 27px; font-weight: 500; line-height: 1.3; margin: 10px 0 12px; }
+  #result-flow-design .rf-poster-line { display: flex; justify-content: space-between; border-bottom: 1px solid #cec7eb; padding: 9px 0; font-size: 13px; }
+  #result-flow-design .rf-poster-line span { color: #797193; font-size: 11px; }
+  #result-flow-design .rf-preview .rf-poster-line:nth-of-type(5) { display: none; }
+  #result-flow-design .rf-media-count { position: absolute; right: 14px; top: 14px; border-radius: 20px; background: #ffffffd9; color: #494064; padding: 3px 10px; font-size: 11px; }
+  #result-flow-design .rf-gallery-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+  #result-flow-design .rf-gallery-nav button { width: 44px; flex: none; background: #fff; }
+  #result-flow-design .rf-gallery-nav span { font-size: 12px; color: #6a768a; }
+  #result-flow-design .rf-info { margin: var(--rf-gap) 20px 0; }
+  #result-flow-design .rf-title { font-size: 18px; line-height: 1.5; font-weight: 500; margin-bottom: 7px; }
+  #result-flow-design .rf-author { color: #748097; font-size: 12px; }
+  #result-flow-design .rf-dock { margin-top: auto; padding: 12px 20px 0; background: #fff; border-top: 1px solid #e8ebf1; flex: none; }
+  #result-flow-design .rf-feedback { color: #68748b; min-height: 29px; margin-bottom: 10px; font-size: 12px; display: flex; align-items: center; gap: 7px; }
+  #result-flow-design .rf-feedback[data-state="done"] { color: #247154; }
+  #result-flow-design .rf-feedback[data-state="error"] { color: #b43e44; }
+  #result-flow-design .rf-actions { display: flex; gap: 12px; }
+  #result-flow-design .rf-actions button { min-width: 0; flex: 1; min-height: 50px; }
+  #result-flow-design .rf-actions .rf-primary,#result-flow-design .rf-primary { background: #6652bd; color: #fff; font-weight: 500; }
+  #result-flow-design .rf-actions .rf-secondary { background: #f0edfc; color: #6652bd; }
+  #result-flow-design .rf-actions button:disabled { background: #e8e1fa; color: #493581; }
+  #result-flow-design .rf-safe-area { height: 38px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; flex: none; }
+  #result-flow-design .rf-safe-area:after { content: ""; width: 102px; height: 4px; border-radius: 5px; background: #25324a; }
+  #result-flow-design .rf-home { padding: 14px 20px; }
+  #result-flow-design .rf-banner { height: 104px; background: #edeaff; border-radius: 22px; padding: 18px 22px; margin-bottom: 20px; }
+  #result-flow-design .rf-banner strong { display: block; font-size: 22px; line-height: 1.35; font-weight: 500; }
+  #result-flow-design .rf-banner small { display: block; color: #76708e; margin-top: 7px; }
+  #result-flow-design .rf-home-input { padding: 20px; border-radius: 22px; background: #fff; }
+  #result-flow-design .rf-home-input p { margin: 0 0 12px; }
+  #result-flow-design textarea { width: 100%; height: 88px; border: 1px solid #dce2ed; border-radius: 14px; background: #f5f7fa; color: #25324a; padding: 12px; resize: none; font-size: 16px; }
+  #result-flow-design .rf-home-input button { width: 100%; margin-top: 14px; }
+  #result-flow-design .rf-version { color: #8b94a5; font-size: 11px; text-align: center; padding: 20px 0 16px; }
+  #result-flow-design .rf-dimmer { position: absolute; inset: 95px 0 0; background: #20263b4a; }
+  #result-flow-design .rf-sheet { position: absolute; inset: 145px 0 0; border-radius: 28px 28px 0 0; overflow: hidden; box-shadow: 0 -10px 35px #25324a12; }
+  #result-flow-design .rf-sheet .rf-media { height: 190px; padding-top: 20px; }
+  #result-flow-design .rf-sheet .rf-poster-title { font-size: 22px; margin: 7px 0 4px; }
+  #result-flow-design .rf-sheet .rf-poster-line { padding: 5px 0; }
+  #result-flow-design .rf-sheet .rf-top { padding-bottom: 8px; }
+  #result-flow-design .rf-sheet .rf-info { margin-top: 14px; }
+  #result-flow-design .rf-grabber { min-height: 24px; width: 100%; border-radius: 0; display: flex; justify-content: center; align-items: center; padding: 0; }
+  #result-flow-design .rf-grabber:after { content: ""; width: 35px; height: 4px; background: #c4cada; border-radius: 4px; }
+  #result-flow-design .rf-sheet.rf-expanded { inset-block-start: 95px; }
+  #result-flow-design .rf-sheet.rf-expanded .rf-media { height: 255px; }
+  #result-flow-design .rf-inline-source { display: flex; align-items: center; justify-content: space-between; margin: 0 20px 20px; border: 1px solid #e3e8f1; border-radius: 15px; background: #fff; padding-left: 14px; font-size: 12px; }
+  #result-flow-design .rf-inline-source span { min-width: 0; color: #748097; }
+  #result-flow-design .rf-inline-source button { color: #6652bd; flex: none; }
+  #result-flow-design [data-layout="inline"] .rf-result { margin-top: 0; }
+  #result-flow-design [data-layout="inline"] .rf-media { height: 190px; padding-top: 18px; }
+  #result-flow-design [data-layout="inline"] .rf-poster-title { font-size: 22px; margin: 7px 0; }
+  #result-flow-design [data-layout="inline"] .rf-poster-line { padding: 4px 0; }
+  #result-flow-design [data-layout="inline"] .rf-top { padding-bottom: 12px; }
+  #result-flow-design .rf-editor-cover { position: absolute; inset: 95px 0 0; background: #20263b55; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end; }
+  #result-flow-design .rf-editor { background: #fff; border-radius: 26px 26px 0 0; padding: 20px 20px 0; }
+  #result-flow-design .rf-editor-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 17px; }
+  #result-flow-design .rf-editor-head strong { font-weight: 500; }
+  #result-flow-design .rf-editor-note { color: #748097; font-size: 12px; margin: 8px 0 18px; }
+  #result-flow-design .rf-editor .rf-primary { width: 100%; }
+  #result-flow-design .rf-inline-editor { margin: 0 20px 16px; padding: 14px; background: #fff; border-radius: 18px; border: 1px solid #e3e8f1; }
+  #result-flow-design .rf-inline-editor textarea { height: 64px; }
+  #result-flow-design .rf-inline-editor .rf-actions { margin-top: 8px; }
+  #result-flow-design .rf-inline-editor .rf-actions button { min-height: 44px; }
+  #result-flow-design .rf-phone.rf-editing .rf-media { height: 145px; }
+  #result-flow-design .rf-phone.rf-editing .rf-poster-line { display: none; }
+  #result-flow-design .rf-phone.rf-editing .rf-info { margin-top: 12px; }
+  #result-flow-design .rf-phone.rf-editing .rf-preview { display: none; }
+  #result-flow-design .rf-video .rf-poster-title { margin-top: 35px; }
+  #result-flow-design .rf-play { display: none; width: 52px; height: 52px; border-radius: 50%; background: #ffffffd9; align-items: center; justify-content: center; margin: 20px auto 0; color: #6652bd; font-size: 22px; }
+  #result-flow-design .rf-video .rf-play { display: flex; }
+  #result-flow-design .rf-video .rf-poster-line,#result-flow-design .rf-video .rf-gallery-nav { display: none; }
+  #result-flow-design .rf-full-preview { position: absolute; inset: 0; z-index: 5; background: #f5f7fa; padding: 24px 20px; display: flex; flex-direction: column; justify-content: center; }
+  #result-flow-design .rf-full-preview > [data-action="close-preview"] { position: absolute; right: 14px; top: 14px; z-index: 1; }
+  #result-flow-design .rf-full-preview .rf-media { height: 360px; padding-top: 48px; }
+  #result-flow-design .rf-overlay-hidden,#result-flow-design [hidden] { display: none !important; }
+  #result-flow-design .rf-result-enter { animation: rf-rise 180ms ease-out; }
+  @keyframes rf-rise { from { transform: translateY(14px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
+  @media (prefers-reduced-motion:reduce) { #result-flow-design .rf-result-enter { animation: none; } }
+  @media (max-width:400px) { #result-flow-design .rf-stage { padding-inline: 0; } #result-flow-design .rf-caption { font-size: 13px; } #result-flow-design .rf-preview { margin-inline:16px; } #result-flow-design .rf-info { margin-inline:16px; } #result-flow-design .rf-top { padding-inline:16px; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('result-flow-design');
+  const saved = window.openai?.widgetState?.privateContent || {};
+  const controllers = [];
+  const system = '<div class="rf-system"><span>9:41</span><span>●●● ▰</span></div>';
+  const capsule = '<span class="rf-capsule" aria-label="微信菜单">••• ◉</span>';
+  const title = '开源工具周报｜值得收藏的新发现';
+  function remember() {
+    const privateContent = Object.fromEntries(controllers.map(c => [c.layout,{kind:c.config.kind,gap:c.config.gap}]));
+    window.openai?.setWidgetState?.({privateContent,modelContent:{design:'解析后流程候选',variants:['独立结果页','上拉结果面板','原页展开工作区']}})?.catch(() => {});
+  }
+  root.querySelectorAll('.rf-stage').forEach(stage => {
+    const phone = stage.querySelector('.rf-phone');
+    const layout = stage.dataset.layout;
+    const config = {kind: saved[layout]?.kind === '视频' ? '视频' : '图集',gap:Math.min(32,Math.max(16,Number(saved[layout]?.gap)||24)),outcome:'成功'};
+    const state = {index:1,busy:false,timer:null,status:'idle',expanded:false};
+    const controller = {layout,config,phone}; controllers.push(controller);
+    const home = `<div class="rf-home"><div class="rf-banner"><strong>把喜欢的，<br>好好留住。</strong><small>永久免费，支持主流平台</small></div><div class="rf-home-input"><p>粘贴分享链接</p><textarea aria-label="首页分享链接" placeholder="粘贴链接或分享文案">示例分享文案</textarea><button class="rf-primary cursor-interaction" data-action="show">解析内容</button></div><div class="rf-version">v1.6.5</div></div>`;
+    const result = `<div class="rf-result ${layout==='sheet'?'rf-sheet':''}">
+      ${layout==='sheet'?'<button class="rf-grabber cursor-interaction" data-action="expand" aria-label="展开或收起结果面板"></button>':''}
+      <div class="rf-top"><span class="rf-source-tag"><span class="rf-source-dot"></span><span class="rf-kind-label">小红书 · 图集 · 5 项</span></span>${layout==='inline'?'':`<button class="rf-text-action cursor-interaction" data-action="${layout==='sheet'?'close':'edit'}">${layout==='sheet'?'关闭':'解析新链接'}</button>`}</div>
+      <div class="rf-inline-editor" hidden><textarea aria-label="新的分享链接" placeholder="粘贴另一条链接或分享文案"></textarea><div class="rf-actions"><button class="cursor-interaction" data-action="cancel">收起</button><button class="rf-primary cursor-interaction" data-action="parse">解析新内容</button></div></div>
+      <div class="rf-preview"><button class="rf-media cursor-interaction" data-action="preview" aria-label="全屏预览"><div class="rf-poster-eyebrow">WEEKLY PICKS</div><div class="rf-poster-title">给灵感<br>留一个位置。</div><div class="rf-poster-line">Sketch <span>创意随手记</span></div><div class="rf-poster-line">Canvas <span>把想法铺开</span></div><div class="rf-poster-line">Notes <span>收藏每次发现</span></div><span class="rf-media-count">1 / 5</span><div class="rf-play" aria-hidden="true">▶</div></button><div class="rf-gallery-nav"><button class="cursor-interaction" data-action="prev" aria-label="上一张">←</button><span>点按图片可全屏查看</span><button class="cursor-interaction" data-action="next" aria-label="下一张">→</button></div></div>
+      <div class="rf-info"><div class="rf-title">${title}</div><div class="rf-author">@分享作者</div></div>
+      <div class="rf-dock"><div class="rf-feedback" role="status" aria-live="polite">预览后，选择要保存的内容</div><div class="rf-actions"><button class="rf-secondary cursor-interaction" data-action="save-one">保存当前</button><button class="rf-primary cursor-interaction" data-action="save-all">全部保存 · 5 项</button></div><div class="rf-safe-area"></div></div>
+    </div>`;
+    const nav = `<div class="rf-nav">${layout==='page'?'<button class="cursor-interaction" data-action="back" aria-label="返回输入页">←</button><strong>内容预览</strong>':'<strong>视频助手</strong>'}${capsule}</div>`;
+    phone.innerHTML=system+nav+(layout==='sheet'?home+'<div class="rf-dimmer"></div>':layout==='inline'?'<div class="rf-inline-source"><span>已识别分享链接 · 小红书</span><button class="cursor-interaction" data-action="edit">编辑链接</button></div>':'')+result+`<div class="rf-editor-cover" hidden><div class="rf-editor"><div class="rf-editor-head"><strong>解析新链接</strong><button class="cursor-interaction" data-action="cancel" aria-label="关闭输入">×</button></div><textarea aria-label="新的分享链接" placeholder="粘贴链接，或包含链接的分享文案"></textarea><div class="rf-editor-note">关闭可回到当前内容</div><button class="rf-primary cursor-interaction" data-action="parse">解析内容</button><div class="rf-safe-area"></div></div></div>`;
+    function render(){
+      phone.style.setProperty('--rf-gap',config.gap+'px');
+      const isVideo=config.kind==='视频'; phone.classList.toggle('rf-video',isVideo);
+      phone.querySelector('.rf-kind-label').textContent=isVideo?'小红书 · 视频':'小红书 · 图集 · 5 项';
+      phone.querySelector('.rf-media-count').textContent=isVideo?'视频封面':state.index+' / 5';
+      const one=phone.querySelector('[data-action="save-one"]'),all=phone.querySelector('[data-action="save-all"]');
+      one.hidden=isVideo;
+      one.textContent=state.busy?'保存中…':'保存当前';
+      all.textContent=state.busy?'保存中…':state.status==='error'?'重新保存':isVideo?'保存视频到相册':'全部保存 · 5 项';
+      phone.querySelectorAll('[data-action="save-one"],[data-action="save-all"],[data-action="edit"],[data-action="close"],[data-action="back"]').forEach(b=>b.disabled=state.busy);
+      const feedback=phone.querySelector('.rf-feedback');feedback.dataset.state=state.status;
+      feedback.textContent=state.status==='busy'?'正在保存，请稍候…':state.status==='done'?'✓ 保存完成，可以继续解析下一条':state.status==='error'?'保存未完成，请重试':'预览后，选择要保存的内容';
+    }
+    function cancelInput(){phone.querySelector('.rf-editor-cover').hidden=true;phone.querySelector('.rf-inline-editor').hidden=true;phone.classList.remove('rf-editing');phone.querySelectorAll('textarea').forEach(t=>{t.value='';});}
+    function showResult(){
+      phone.querySelector('.rf-result').hidden=false;phone.querySelector('.rf-dimmer')?.classList.remove('rf-overlay-hidden');
+      phone.querySelector('.rf-home')?.classList.toggle('rf-overlay-hidden',layout==='page');
+      if(layout==='page'){phone.querySelector('.rf-nav strong').textContent='内容预览';phone.querySelector('[data-action="back"]').hidden=false;}
+      phone.querySelector('.rf-result').classList.add('rf-result-enter');
+      setTimeout(()=>phone.querySelector('.rf-result').classList.remove('rf-result-enter'),200);
+    }
+    phone.addEventListener('click',event=>{
+      const button=event.target.closest('button[data-action]');if(!button||button.disabled)return;
+      const action=button.dataset.action;
+      if(action==='next'||action==='prev'){state.index=((state.index-1+(action==='next'?1:-1)+5)%5)+1;render();return;}
+      if(action==='edit'){
+        if(layout==='inline'){phone.querySelector('.rf-inline-editor').hidden=false;phone.classList.add('rf-editing');phone.querySelector('.rf-inline-editor textarea').focus();}
+        else{phone.querySelector('.rf-editor-cover').hidden=false;phone.querySelector('.rf-editor-cover textarea').focus();}
+      }
+      if(action==='cancel')cancelInput();
+      if(action==='parse'){cancelInput();state.status='idle';state.index=1;showResult();phone.querySelector('.rf-title').textContent='新的分享内容｜预览后再保存';render();}
+      if(action==='expand'){state.expanded=!state.expanded;phone.querySelector('.rf-sheet').classList.toggle('rf-expanded',state.expanded);}
+      if(action==='preview'){
+        const full=document.createElement('div');full.className='rf-full-preview';full.setAttribute('role','dialog');full.setAttribute('aria-label','图片预览');
+        const close=document.createElement('button');close.className='cursor-interaction';close.dataset.action='close-preview';close.setAttribute('aria-label','关闭全屏预览');close.textContent='×';full.append(close);
+        const poster=phone.querySelector('.rf-media').cloneNode(true);poster.removeAttribute('data-action');poster.disabled=true;full.append(poster);phone.append(full);close.focus();
+      }
+      if(action==='close-preview'){phone.querySelector('.rf-full-preview')?.remove();phone.querySelector('[data-action="preview"]').focus();}
+      if(action==='close'){phone.querySelector('.rf-result').hidden=true;phone.querySelector('.rf-dimmer').classList.add('rf-overlay-hidden');}
+      if(action==='show'){showResult();}
+      if(action==='back'){
+        phone.querySelector('.rf-result').hidden=true;
+        phone.querySelector('.rf-nav strong').textContent='视频助手';phone.querySelector('[data-action="back"]').hidden=true;
+        let h=phone.querySelector('.rf-home');if(!h){h=document.createElement('div');h.innerHTML=home;phone.append(h.firstElementChild);h=phone.querySelector('.rf-home');}h.classList.remove('rf-overlay-hidden');
+      }
+      if(action==='save-one'||action==='save-all'){
+        clearTimeout(state.timer);state.busy=true;state.status='busy';render();
+        state.timer=setTimeout(()=>{state.busy=false;state.status=config.outcome==='失败'?'error':'done';render();},900);
+      }
+      remember();
+    });
+    phone.addEventListener('keydown',e=>{if(e.key==='Escape')cancelInput();});
+    controller.apply=()=>{if(state.busy){clearTimeout(state.timer);state.busy=false;state.status='idle';}render();};
+    render();
+    if(globalThis.Tweak){const tweak=new Tweak({container:phone,onChange:()=>{controller.apply();remember();}});tweak.addSelect(config,'kind',{label:'内容类型',options:['图集','视频']});tweak.addSlider(config,'gap',{label:'内容下方留白',min:16,max:32,step:4,unit:'px'});tweak.addSelect(config,'outcome',{label:'保存反馈演示',options:['成功','失败']});}
+  });
+  window.addEventListener('openai:set_globals',e=>{const p=e.detail?.globals?.widgetState?.privateContent;if(!p)return;controllers.forEach(c=>{const next=p[c.layout];if(next&&(next.kind!==c.config.kind||next.gap!==c.config.gap)){Object.assign(c.config,next);c.apply();}});});
+})();
+</script>

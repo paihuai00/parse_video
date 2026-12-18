@@ -1,0 +1,243 @@
+<div id="media-helper-design">
+  <div class="viz-controls" aria-label="设计稿预览控制">
+    <label class="form-label">预览状态
+      <select class="form-select" id="mh-scene">
+        <option value="idle">未输入</option><option value="filled">已粘贴</option>
+        <option value="parsing">解析中</option><option value="video" selected>视频结果</option>
+        <option value="gallery">图集与动态图</option><option value="saving">保存中</option>
+        <option value="saved">保存成功</option><option value="error">解析失败</option>
+        <option value="permission">相册未授权</option><option value="partial">批量部分完成</option>
+        <option value="expired">图集过期需重选</option>
+      </select>
+    </label>
+    <label class="form-label">外观
+      <select class="form-select" id="mh-theme"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select>
+    </label>
+    <label class="form-check"><input class="form-check-input" type="checkbox" id="mh-reduce"><span class="form-check-label">减弱动态</span></label>
+    <span class="text-small">虚构内容 · 解析、预览、保存均为模拟</span>
+  </div>
+  <div class="viz-carousel viz-dotted-background" aria-label="视频助手布局方案" data-previous-label="上一方案" data-next-label="下一方案">
+    <section class="mh-stage" data-variant="轻量工作台 · 推荐" aria-label="轻量工作台方案">
+      <div class="mh-phone mh-workbench" data-layout="workbench" aria-label="轻量工作台小程序预览"></div>
+    </section>
+    <section class="mh-stage" data-variant="内容优先" aria-label="内容优先方案" hidden>
+      <div class="mh-phone mh-content" data-layout="content" aria-label="内容优先小程序预览"></div>
+    </section>
+    <section class="mh-stage" data-variant="分步引导" aria-label="分步引导方案" hidden>
+      <div class="mh-phone mh-guided" data-layout="guided" aria-label="分步引导小程序预览"></div>
+    </section>
+  </div>
+  <div class="mh-preview" hidden role="dialog" aria-modal="true" aria-label="模拟图片预览">
+    <div class="mh-preview-surface"><div class="mh-preview-toolbar"><span>图片预览 · 模拟</span><button type="button" class="cursor-interaction" data-preview-close>关闭</button></div><div class="mh-landscape mh-preview-image" role="img" aria-label="虚构海边图片"><div class="mh-sun"></div><div class="mh-hill"></div><div class="mh-shore"></div></div><p>动态图的此处预览为静态封面；保存格式为 MP4。</p></div>
+  </div>
+</div>
+<style>
+  #media-helper-design{color-scheme:light dark;--mh-accent:#245bdb;--mh-radius:20px}
+  #media-helper-design .viz-controls{margin-bottom:16px}
+  #media-helper-design .mh-stage{min-height:836px;padding:20px 8px 32px;box-sizing:border-box}
+  #media-helper-design .mh-phone{--mh-paper:light-dark(#f5f7fa,#13171f);--mh-card:light-dark(#fff,#202630);--mh-text:light-dark(#172137,#f0f3fa);--mh-sub:light-dark(#657187,#b3bfd1);--mh-line:light-dark(#e3e9f2,#3a4659);--mh-wash:light-dark(#edf3ff,#283b60);--mh-on:light-dark(#fff,#fff);--mh-link:light-dark(#245bdb,#adc6ff);--mh-good:light-dark(#18714f,#8de2b3);--mh-error:light-dark(#ac3538,#ffb3b2);--mh-error-bg:light-dark(#fff3f1,#41272b);--mh-good-bg:light-dark(#edf9f3,#203c33);--mh-tap:light-dark(#e7edfa,#3a465b);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--mh-text);width:min(100%,390px);min-height:770px;margin:0 auto;background:var(--mh-paper);border:1px solid var(--mh-line);border-radius:30px;overflow:hidden;box-sizing:border-box;position:relative;isolation:isolate}
+  #media-helper-design .mh-phone *,#media-helper-design .mh-preview *{box-sizing:border-box}
+  #media-helper-design .mh-phone button,#media-helper-design .mh-phone input,#media-helper-design .mh-phone textarea{font:inherit}
+  #media-helper-design .mh-phone button{cursor:var(--cursor-interaction,pointer)}
+  #media-helper-design .mh-statusbar{height:28px;display:flex;justify-content:space-between;align-items:center;padding:8px 23px 0;font-size:11px;font-weight:600;background:var(--mh-card)}
+  #media-helper-design .mh-status-icons{letter-spacing:1px;font-size:10px}
+  #media-helper-design .mh-nav{height:51px;display:flex;align-items:center;justify-content:space-between;background:var(--mh-card);padding:0 20px;font-weight:600;font-size:16px}
+  #media-helper-design .mh-capsule{border:1px solid var(--mh-line);height:30px;border-radius:18px;display:flex;align-items:center;padding:0 13px;gap:12px;font-size:15px}
+  #media-helper-design .mh-capsule i{height:17px;width:1px;background:var(--mh-line)}
+  #media-helper-design .mh-body{padding:18px 18px 24px;display:flex;flex-direction:column;gap:16px}
+  #media-helper-design .mh-banner{min-height:112px;background:light-dark(#e8efff,#243b68);border-radius:var(--mh-radius);padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;overflow:hidden}
+  #media-helper-design .mh-banner h2{font-size:23px;line-height:1.35;letter-spacing:-.7px;font-weight:650;margin:0;color:var(--mh-text)}
+  #media-helper-design .mh-banner p{font-size:12px;margin:5px 0 0;color:var(--mh-sub)}
+  #media-helper-design .mh-banner-art{width:58px;height:65px;flex:none;position:relative;transform:rotate(-8deg);border-radius:13px;background:light-dark(#fff,#dae5ff);box-shadow:8px 7px 0 light-dark(#b4c9fc,#3b5487)}
+  #media-helper-design .mh-banner-art:before{content:'↓';display:grid;place-items:center;position:absolute;inset:11px;border-radius:9px;background:light-dark(#e9efff,#cad9ff);font-size:28px;font-weight:600;color:#245bdb}
+  #media-helper-design .mh-banner-pagination{position:absolute;bottom:8px;left:20px;display:flex;gap:4px}
+  #media-helper-design .mh-banner-pagination span{width:4px;height:4px;background:light-dark(#a6b6d8,#8193b7);border-radius:5px}
+  #media-helper-design .mh-banner-pagination span:first-child{width:12px;background:var(--mh-accent)}
+  #media-helper-design .mh-composer{padding:17px;background:var(--mh-card);border-radius:var(--mh-radius);border:1px solid var(--mh-line)}
+  #media-helper-design .mh-composer-title{display:block;font-size:14px;font-weight:600;margin-bottom:9px}
+  #media-helper-design .mh-input-row{position:relative}
+  #media-helper-design .mh-input{width:100%;display:block;border:1px solid var(--mh-line);border-radius:11px;resize:none;padding:11px 42px 11px 12px;background:var(--mh-paper);color:var(--mh-text);font-size:14px!important;min-height:70px;line-height:1.6!important}
+  #media-helper-design .mh-input::placeholder{color:var(--mh-sub)}
+  #media-helper-design .mh-clear{position:absolute;right:0;top:0;min-width:44px;min-height:44px;background:transparent;color:var(--mh-sub);border:0;font-size:21px!important}
+  #media-helper-design .mh-primary,#media-helper-design .mh-secondary{min-height:46px;border-radius:12px;padding:10px 14px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;text-align:center;white-space:normal}
+  #media-helper-design .mh-primary{background:var(--mh-accent);color:#fff;width:100%}
+  #media-helper-design .mh-secondary{background:var(--mh-wash);color:var(--mh-link);border:1px solid var(--mh-line)}
+  #media-helper-design .mh-primary:active,#media-helper-design .mh-secondary:active{filter:brightness(.92)}
+  #media-helper-design .mh-primary:disabled,#media-helper-design .mh-secondary:disabled{opacity:.55;cursor:default}
+  #media-helper-design .mh-parse-row{display:flex;align-items:center;gap:8px;margin-top:12px}
+  #media-helper-design .mh-cancel{flex:none;min-width:58px;min-height:46px;background:transparent;border:0;color:var(--mh-sub)}
+  #media-helper-design .mh-help{font-size:12px;line-height:1.65;color:var(--mh-sub);margin:9px 0 0}
+  #media-helper-design .mh-platforms{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--mh-sub);margin:11px 0 0}
+  #media-helper-design .mh-platforms span{display:flex;align-items:center;gap:4px}
+  #media-helper-design .mh-platforms b{font-size:9px;background:var(--mh-paper);border:1px solid var(--mh-line);border-radius:4px;display:grid;place-items:center;width:17px;height:17px;color:var(--mh-text)}
+  #media-helper-design .mh-section-title{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;margin:2px 2px -7px}
+  #media-helper-design .mh-section-title span{font-size:11px;font-weight:400;color:var(--mh-sub)}
+  #media-helper-design .mh-result{background:var(--mh-card);border:1px solid var(--mh-line);border-radius:var(--mh-radius);padding:16px;overflow:hidden}
+  #media-helper-design .mh-meta{display:flex;gap:7px;align-items:center;font-size:11px;color:var(--mh-sub);margin:0 0 9px}
+  #media-helper-design .mh-platform-tag{padding:2px 7px;background:var(--mh-paper);border-radius:5px;color:var(--mh-text);font-weight:500}
+  #media-helper-design .mh-result h3{font-size:16px;line-height:1.5;font-weight:600;margin:0 0 4px;overflow-wrap:anywhere}
+  #media-helper-design .mh-author{font-size:12px;color:var(--mh-sub);margin:0 0 12px}
+  #media-helper-design .mh-landscape{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,light-dark(#a5d0e1,#4f7893) 0%,light-dark(#e1e9df,#86a4a5) 50%,light-dark(#65aebc,#3a7488) 51%,light-dark(#bdd1c6,#759496) 100%);height:173px;border-radius:12px}
+  #media-helper-design .mh-sun{position:absolute;height:39px;width:39px;border-radius:50%;background:light-dark(#fff8df,#ddd8b4);top:22px;right:53px;opacity:.9}
+  #media-helper-design .mh-hill{position:absolute;bottom:40%;right:-5%;height:29%;width:55%;border-radius:70% 0 0;background:light-dark(#618c8b,#426465);transform:rotate(-8deg)}
+  #media-helper-design .mh-shore{position:absolute;bottom:-62%;left:-15%;height:106%;width:155%;background:light-dark(#e5d8b9,#aca58e);transform:rotate(-17deg);border-radius:40% 0 0}
+  #media-helper-design .mh-scene-2{filter:hue-rotate(17deg)}
+  #media-helper-design .mh-scene-3{filter:hue-rotate(-13deg)}
+  #media-helper-design .mh-cover-tag{position:absolute;bottom:10px;left:10px;background:#243244df;color:#fff;font-size:11px;padding:3px 8px;border-radius:5px}
+  #media-helper-design .mh-image-open{width:100%;border:0;padding:0;display:block;background:transparent;text-align:left;min-height:44px}
+  #media-helper-design .mh-gallery-label{position:absolute;left:10px;top:10px;font-size:11px;background:#243244e8;color:#fff;padding:4px 8px;border-radius:6px}
+  #media-helper-design .mh-gallery-counter{position:absolute;right:10px;top:10px;font-size:11px;color:#fff;background:#243244df;padding:4px 9px;border-radius:6px}
+  #media-helper-design .mh-media-note{font-size:11px;color:var(--mh-sub);margin:8px 0 0}
+  #media-helper-design .mh-gallery-nav{display:flex;align-items:center;gap:8px;margin-top:8px}
+  #media-helper-design .mh-gallery-nav button{height:44px;min-width:44px;border:0;background:var(--mh-paper);border-radius:9px;color:var(--mh-text)}
+  #media-helper-design .mh-gallery-nav span{font-size:11px;flex:1;color:var(--mh-sub)}
+  #media-helper-design .mh-save-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:stretch}
+  #media-helper-design .mh-save-actions>*{flex:1 1 130px;min-width:0}
+  #media-helper-design .mh-message{border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.7;background:var(--mh-wash);color:var(--mh-text);margin-top:12px}
+  #media-helper-design .mh-message strong{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+  #media-helper-design .mh-message[data-kind=error]{background:var(--mh-error-bg);color:var(--mh-error)}
+  #media-helper-design .mh-message[data-kind=success]{background:var(--mh-good-bg);color:var(--mh-good)}
+  #media-helper-design .mh-message button{display:block;background:transparent;border:0;color:inherit;padding:8px 0 0;min-height:44px;font-weight:600}
+  #media-helper-design .mh-loading{display:inline-block;border:2px solid #ffffff6b;border-top-color:#fff;width:15px;height:15px;border-radius:50%;animation:mh-spin .8s linear infinite}
+  #media-helper-design .mh-progress{height:5px;background:var(--mh-line);border-radius:5px;overflow:hidden;margin-top:13px}
+  #media-helper-design .mh-progress>div{height:100%;background:var(--mh-accent);transition:width 180ms linear}
+  #media-helper-design .mh-progress-copy{font-size:11px;color:var(--mh-sub);margin-top:7px}
+  #media-helper-design .mh-empty{padding:24px 16px;color:var(--mh-sub);text-align:center;font-size:12px}
+  #media-helper-design .mh-empty strong{color:var(--mh-text);font-size:14px;display:block;margin-bottom:4px;font-weight:500}
+  #media-helper-design .mh-safe{width:112px;height:4px;border-radius:3px;background:var(--mh-text);opacity:.7;margin:16px auto 10px}
+  #media-helper-design .mh-workbench.mh-has-result .mh-banner{min-height:96px;padding-top:13px;padding-bottom:17px}
+  #media-helper-design .mh-workbench.mh-has-result .mh-banner h2{font-size:20px}
+  #media-helper-design .mh-workbench.mh-has-result .mh-banner-art{height:54px;width:49px}
+  #media-helper-design .mh-workbench.mh-has-result .mh-composer{padding:13px 15px}
+  #media-helper-design .mh-workbench.mh-has-result .mh-input{height:46px;min-height:46px;white-space:pre;overflow-x:auto;padding-top:9px;padding-bottom:9px}
+  #media-helper-design .mh-workbench.mh-has-result .mh-help{display:none}
+  #media-helper-design .mh-workbench.mh-has-result .mh-landscape{height:140px}
+  #media-helper-design .mh-phone button:focus-visible,#media-helper-design .mh-phone textarea:focus-visible,#media-helper-design .mh-preview button:focus-visible{outline:3px solid var(--mh-accent);outline-offset:3px}
+  #media-helper-design .mh-content{--mh-radius:15px;--mh-accent:#235f55;--mh-link:light-dark(#235f55,#a6dfcf)}
+  #media-helper-design .mh-content .mh-banner{background:light-dark(#e2eee9,#203e38);min-height:95px;border-radius:0;padding:18px 20px}
+  #media-helper-design .mh-content .mh-banner h2{font-size:25px}
+  #media-helper-design .mh-content .mh-banner-art{display:none}
+  #media-helper-design .mh-content .mh-body{padding-top:0;gap:16px}
+  #media-helper-design .mh-content .mh-banner{margin:0 -18px}
+  #media-helper-design .mh-content .mh-composer{border-radius:0;background:transparent;border:0;padding:0 0 16px;border-bottom:1px solid var(--mh-line)}
+  #media-helper-design .mh-content .mh-compact-source{display:flex;align-items:center;gap:10px;margin-top:2px;font-size:12px;min-width:0}
+  #media-helper-design .mh-compact-source span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;color:var(--mh-sub)}
+  #media-helper-design .mh-compact-source button{border:0;background:transparent;color:var(--mh-link);min-height:44px;padding:4px 0;flex:none}
+  #media-helper-design .mh-content .mh-result{padding:0;border:0;background:transparent;border-radius:0;display:flex;flex-direction:column}
+  #media-helper-design .mh-content .mh-result .mh-cover-wrap{order:-1;margin-bottom:14px}
+  #media-helper-design .mh-content .mh-landscape{height:260px;border-radius:14px}
+  #media-helper-design .mh-content .mh-result h3{font-size:20px;line-height:1.5;letter-spacing:-.5px}
+  #media-helper-design .mh-content .mh-save-actions{padding-top:10px;border-top:1px solid var(--mh-line)}
+  #media-helper-design .mh-guided .mh-banner{min-height:100px;background:light-dark(#edeaff,#33304f)}
+  #media-helper-design .mh-guided{--mh-accent:#6652bd;--mh-link:light-dark(#6652bd,#cbbfff)}
+  #media-helper-design .mh-steps{display:flex;align-items:center;gap:8px;margin:0 0 2px}
+  #media-helper-design .mh-steps>div{flex:1;font-size:11px;color:var(--mh-sub);display:flex;align-items:center;gap:6px}
+  #media-helper-design .mh-steps b{display:grid;place-items:center;height:23px;width:23px;border:1px solid var(--mh-line);border-radius:50%;font-weight:500;flex:none}
+  #media-helper-design .mh-steps .mh-current{color:var(--mh-link);font-weight:600}
+  #media-helper-design .mh-steps .mh-current b{background:var(--mh-accent);border-color:var(--mh-accent);color:#fff}
+  #media-helper-design .mh-stage-heading{font-size:18px;font-weight:600;margin:0}
+  #media-helper-design .mh-back-input{align-self:flex-start;background:transparent;color:var(--mh-sub);border:0;padding:0;min-height:44px;font-size:12px}
+  #media-helper-design .mh-guided .mh-empty{text-align:left;background:var(--mh-card);border-radius:var(--mh-radius);border:1px solid var(--mh-line);padding:18px}
+  #media-helper-design .mh-guided .mh-empty ol{padding-left:20px;margin:10px 0 0;line-height:2}
+  #media-helper-design .mh-preview[hidden]{display:none}
+  #media-helper-design .mh-preview{position:fixed;inset:0;background:#0b152b9c;z-index:100;display:grid;place-items:center;padding:20px}
+  #media-helper-design .mh-preview-surface{width:min(100%,460px);border-radius:18px;padding:16px;background:light-dark(#fff,#1c2532);color:light-dark(#172137,#f0f3fa);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+  #media-helper-design .mh-preview-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
+  #media-helper-design .mh-preview button{min-height:44px;min-width:44px;padding:7px 12px;background:light-dark(#edf3ff,#283b60);color:light-dark(#245bdb,#bacbff);border:0;border-radius:8px}
+  #media-helper-design .mh-preview-image{height:280px}
+  #media-helper-design .mh-preview p{font-size:12px;margin:12px 0 0}
+  #media-helper-design[data-reduce=true] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  @keyframes mh-spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){#media-helper-design *{animation:none!important;transition:none!important}}
+  @media(max-width:420px){#media-helper-design .mh-stage{padding:12px 0 24px;min-height:860px}#media-helper-design .mh-body{padding-left:14px;padding-right:14px}#media-helper-design .mh-content .mh-banner{margin-left:-14px;margin-right:-14px}#media-helper-design .mh-banner h2{font-size:21px}#media-helper-design .mh-composer{padding:14px}#media-helper-design .mh-input{font-size:16px!important}#media-helper-design .mh-content .mh-landscape{height:240px}}
+</style>
+<script>
+(()=>{
+  'use strict';
+  const root=document.getElementById('media-helper-design');
+  const phones=[...root.querySelectorAll('.mh-phone')];
+  const pick=root.querySelector('#mh-scene');
+  const theme=root.querySelector('#mh-theme');
+  const reduce=root.querySelector('#mh-reduce');
+  const mediaPref=matchMedia('(prefers-reduced-motion: reduce)');
+  const source='https://example.com/share/demo';
+  const allowed=['idle','filled','parsing','video','gallery','saving','saved','error','permission','partial','expired'];
+  let state='video',kind='video',index=0,input=source,progress=42,saveTarget='video',generation=0,timers=[],returnFocus=null;
+  function escape(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function stop(){generation++;timers.forEach(clearTimeout);timers=[];}
+  function later(fn,delay){const id=generation;timers.push(setTimeout(()=>{if(id===generation)fn();},delay));}
+  function remember(){const api=window.openai;if(api?.setWidgetState)api.setWidgetState({modelContent:{design:'media-helper',scene:state,media:kind},privateContent:{theme:theme.value,reduced:reduce.checked}}).catch(()=>{});}
+  function syncMotion(){root.dataset.reduce=String(reduce.checked||mediaPref.matches);}
+  function landscape(extra=''){return `<div class="mh-landscape mh-scene-${index+1}" role="img" aria-label="虚构海边封面"><div class="mh-sun"></div><div class="mh-hill"></div><div class="mh-shore"></div>${extra}</div>`;}
+  function banner(){return `<section class="mh-banner" aria-label="顶部 Banner"><div><h2>把喜欢的，<br>好好留住。</h2><p>粘贴链接，保存到相册</p></div><div class="mh-banner-art" aria-hidden="true"></div><div class="mh-banner-pagination" aria-label="两张轮播 Banner 的首张示意"><span></span><span></span></div></section>`;}
+  function composer(){const busy=state==='parsing',locked=state==='saving';return `<section class="mh-composer"><label class="mh-composer-title" for="mh-input-${this}">粘贴分享链接</label><div class="mh-input-row"><textarea id="mh-input-${this}" class="mh-input" aria-label="分享链接" placeholder="粘贴链接，或包含链接的分享文案" ${locked?'disabled':''}>${escape(input)}</textarea>${input?`<button type="button" class="mh-clear" data-action="clear" aria-label="清空链接" ${locked?'disabled':''}>×</button>`:''}</div><div class="mh-parse-row"><button type="button" class="mh-primary" data-action="parse" ${busy||locked?'disabled':''}>${busy?'<span class="mh-loading" aria-hidden="true"></span>正在解析…':'解析内容'}</button>${busy?'<button type="button" class="mh-cancel" data-action="cancel">取消</button>':''}</div><p class="mh-help">${busy?'正在获取内容，可随时取消。':'识别分享文案中的链接，粘贴后点击解析。'}</p>${state==='idle'||state==='filled'?'<div class="mh-platforms"><span><b>抖</b>抖音</span><span><b>红</b>小红书</span><span><b>哔</b>B站</span></div>':''}${state==='error'?'<div class="mh-message" data-kind="error" role="alert"><strong>这次没有解析成功</strong>请检查原始分享链接后重试。输入内容已保留。</div>':''}</section>`;}
+  function result(){
+    const gallery=kind==='gallery',motion=gallery&&index===1,busy=state==='saving',saved=state==='saved',blocked=busy||state==='expired';
+    let notice='';
+    if(state==='permission')notice='<div class="mh-message" data-kind="error" role="alert"><strong>暂时无法保存到相册</strong>请在微信授权界面开启相册权限。<button type="button" data-action="permission">查看授权反馈（模拟）</button></div>';
+    if(state==='partial')notice='<div class="mh-message" data-kind="error" role="alert"><strong>已保存 2 / 3 项</strong>本次未全部完成，已完成的内容不会自动重存。<button type="button" data-action="recover">返回图集，逐项保存（模拟）</button></div>';
+    if(state==='expired')notice='<div class="mh-message" role="status"><strong>链接已更新，请重新确认</strong>图集顺序可能变化。重新选择后，再保存需要的内容。<button type="button" data-action="recover">重新查看图集</button></div>';
+    if(saved)notice=`<div class="mh-message" data-kind="success" role="status"><strong>✓ 已保存到相册</strong>${gallery?(saveTarget==='image'?(motion?'当前动态图已保存为 MP4。':'当前图片已保存。'):'3 项内容已完成保存。'):'视频已完成保存。'}<span>（演示反馈）</span></div>`;
+    const caption=gallery?`<span class="mh-gallery-label">${motion?'动态图 · MP4':'静态图片'}</span><span class="mh-gallery-counter">${index+1} / 3</span>`:'<span class="mh-cover-tag">视频封面</span>';
+    const cover=gallery?`<button type="button" class="mh-image-open" data-action="preview" aria-label="预览第 ${index+1} 张图片">${landscape(caption)}</button><div class="mh-gallery-nav"><button type="button" data-action="prev" ${busy?'disabled':''} aria-label="上一张">←</button><span>点按预览 · 左右切换</span><button type="button" data-action="next" ${busy?'disabled':''} aria-label="下一张">→</button></div><p class="mh-media-note">${motion?'这一项保存为 MP4 短视频。':'3 项中包含 1 张动态图，以 MP4 格式保存。'}</p>`:landscape(caption);
+    const currentText=motion?'保存动态图':'保存当前图片';
+    const save=gallery?`<button type="button" class="mh-secondary" data-action="save-image" ${blocked?'disabled':''}>${busy&&saveTarget==='image'?'正在保存…':currentText}</button><button type="button" class="mh-primary" data-action="save-all" ${blocked?'disabled':''}>${busy&&saveTarget==='images'?'正在保存…':'全部保存 · 3 项'}</button>`:`<button type="button" class="mh-primary" data-action="save-video" ${blocked?'disabled':''}>${busy?'正在保存…':'保存视频到相册'}</button>`;
+    return `<section class="mh-result" aria-label="解析结果"><div class="mh-meta"><span class="mh-platform-tag">小红书</span><span>${gallery?'图集 · 3 项':'视频'}</span></div><h3>海边散步，慢慢记录日常</h3><p class="mh-author">@沿途记录 · 虚构示例</p><div class="mh-cover-wrap">${cover}</div>${notice}<div class="mh-save-actions">${save}</div>${busy?`<div class="mh-progress" role="progressbar" aria-label="模拟保存进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><div style="width:${progress}%"></div></div><div class="mh-progress-copy">${gallery&&saveTarget==='images'?'已保存 1 / 3 项 · 正在处理下一项':'正在下载文件 · '+progress+'%'} · 模拟进度</div>`:''}</section>`;
+  }
+  function render(focusAction){
+    const hasResult=['video','gallery','saving','saved','permission','partial','expired'].includes(state);
+    phones.forEach(phone=>{
+      const layout=phone.dataset.layout;
+      phone.classList.toggle('mh-has-result',hasResult);
+      let middle='';
+      if(layout==='guided')middle=`<div class="mh-steps" aria-label="当前操作步骤"><div class="${!hasResult?'mh-current':''}"><b>1</b>粘贴链接</div><div class="${hasResult&&state!=='saved'?'mh-current':''}"><b>2</b>预览内容</div><div class="${state==='saved'?'mh-current':''}"><b>3</b>保存相册</div></div>${hasResult?`<button type="button" class="mh-back-input" data-action="edit" ${state==='saving'?'disabled':''}>← 更换链接</button>${result()}`:`<h2 class="mh-stage-heading">从一条分享链接开始</h2>${composer.call(layout)}<div class="mh-empty"><strong>去原平台复制分享链接</strong><ol><li>找到想保留的内容</li><li>点击分享，复制链接</li><li>回到这里粘贴并解析</li></ol></div>`}`;
+      else if(layout==='content'&&hasResult)middle=`<div class="mh-compact-source"><span>已解析一条分享链接</span><button type="button" data-action="edit" ${state==='saving'?'disabled':''}>更换链接 ↗</button></div>${result()}`;
+      else middle=`${composer.call(layout)}${hasResult?`<div class="mh-section-title">解析结果<span>确认内容后保存</span></div>${result()}`:`<div class="mh-empty"><strong>喜欢的内容，就留在相册里</strong>解析完成后，可在这里预览和保存。</div>`}`;
+      phone.innerHTML=`<div class="mh-statusbar"><span>9:41</span><span class="mh-status-icons" aria-hidden="true">▮▮▮  ▰</span></div><header class="mh-nav"><span>视频助手</span><span class="mh-capsule" aria-label="微信小程序系统胶囊示意">···<i></i>⊙</span></header><main class="mh-body">${banner()}${middle}</main><div class="mh-safe" aria-hidden="true"></div>`;
+    });
+    pick.value=state;
+    if(focusAction){const visible=phones.find(p=>!p.closest('[data-variant]').hidden);const target=visible?.querySelector(`[data-action="${focusAction}"]:not(:disabled)`);target?.focus({preventScroll:true});}
+    syncMotion();
+  }
+  function scene(next){stop();state=next;if(next==='gallery'||next==='partial'||next==='expired'){kind='gallery';index=0;}if(next==='video')kind='video';if(next==='idle')input='';else if(!input)input=source;if(next==='saving')saveTarget=kind==='gallery'?'images':'video';render();}
+  function parse(){
+    if(state==='saving'||state==='parsing')return;
+    if(!input.trim()){stop();state='error';render('parse');return;}
+    stop();const submitted=input;state='parsing';render('cancel');
+    later(()=>{state=/invalid|错误/.test(submitted)?'error':kind==='gallery'?'gallery':'video';render(state==='error'?'parse':kind==='gallery'?'save-all':'save-video');},1000);
+  }
+  function save(target){
+    if(state==='saving'||state==='expired')return;
+    stop();saveTarget=target;state='saving';progress=8;render();
+    later(()=>{progress=45;render();},350);
+    later(()=>{progress=78;render();},750);
+    later(()=>{state='saved';render(target==='video'?'save-video':target==='images'?'save-all':'save-image');},1150);
+  }
+  root.addEventListener('input',e=>{if(!e.target.matches('.mh-input'))return;input=e.target.value;phones.forEach(phone=>{const field=phone.querySelector('.mh-input');if(field&&field!==e.target)field.value=input;});});
+  root.addEventListener('click',e=>{
+    const button=e.target.closest('button[data-action]');if(!button||button.disabled)return;
+    const action=button.dataset.action;
+    if(action==='parse')parse();
+    if(action==='cancel'){stop();state='filled';render('parse');}
+    if(action==='clear'){if(state==='saving')return;scene('idle');const p=phones.find(p=>!p.closest('[data-variant]').hidden);p?.querySelector('.mh-input')?.focus({preventScroll:true});}
+    if(action==='edit'){stop();state='filled';render();const p=phones.find(p=>!p.closest('[data-variant]').hidden);p?.querySelector('.mh-input')?.focus({preventScroll:true});}
+    if(action==='next'||action==='prev'){if(state==='saved')state='gallery';index=(index+(action==='next'?1:2))%3;render(action);}
+    if(action==='save-video')save('video');if(action==='save-image')save('image');if(action==='save-all')save('images');
+    if(action==='recover'){scene('gallery');render('save-all');}
+    if(action==='permission'){button.closest('.mh-message').innerHTML='<strong>此处调用微信原生授权</strong>本设计稿不改变真实权限。实际授权后，用户可再次点击保存。';}
+    if(action==='preview'){returnFocus=button;const dialog=root.querySelector('.mh-preview');dialog.hidden=false;dialog.querySelector('[data-preview-close]').focus();}
+    remember();
+  });
+  const preview=root.querySelector('.mh-preview');
+  function closePreview(){preview.hidden=true;if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});}
+  root.querySelector('[data-preview-close]').onclick=closePreview;
+  root.addEventListener('keydown',e=>{if(!preview.hidden){if(e.key==='Escape'){e.preventDefault();closePreview();}if(e.key==='Tab'){e.preventDefault();preview.querySelector('button').focus();}}else if(e.key==='Escape'&&state==='parsing'){stop();state='filled';render('parse');}});
+  pick.onchange=()=>{scene(pick.value);remember();};
+  theme.onchange=()=>{phones.forEach(p=>p.style.colorScheme=theme.value==='auto'?'light dark':theme.value);preview.style.colorScheme=theme.value==='auto'?'light dark':theme.value;remember();};
+  reduce.onchange=()=>{syncMotion();remember();};mediaPref.addEventListener('change',syncMotion);
+  function restore(saved){if(!saved)return;const model=saved.modelContent||{};const ui=saved.privateContent||{};if(allowed.includes(model.scene)&&!['parsing','saving'].includes(model.scene)){state=model.scene;input=state==='idle'?'':source;}if(['video','gallery'].includes(model.media))kind=model.media;if(['auto','light','dark'].includes(ui.theme))theme.value=ui.theme;reduce.checked=!!ui.reduced;phones.forEach(p=>p.style.colorScheme=theme.value==='auto'?'light dark':theme.value);preview.style.colorScheme=theme.value==='auto'?'light dark':theme.value;render();}
+  render();restore(window.openai?.widgetState);
+  window.addEventListener('openai:set_globals',e=>restore(e.detail?.globals?.widgetState));
+  if(globalThis.Tweak){phones.forEach(phone=>{const tweakState={radius:phone.classList.contains('mh-content')?15:20};const tweak=new Tweak({container:phone,onChange:()=>phone.style.setProperty('--mh-radius',tweakState.radius+'px')});tweak.addSlider(tweakState,'radius',{label:'卡片圆角',min:8,max:26,step:2,unit:'px'});});}
+})();
+</script>

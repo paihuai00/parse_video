@@ -1,0 +1,314 @@
+{
+  "target": "http://127.0.0.1:18001",
+  "source": "current workspace code; isolated temporary container; IPv4 DNS-over-HTTPS; publication enabled; IFphp key not configured",
+  "media_mode": "first 1024 bytes; not full download",
+  "results": [
+    {
+      "case": "抖音-挖挖",
+      "share_url": "https://v.douyin.com/3H7Xd8xdGfg/",
+      "postman_exit": 0,
+      "seconds": 4.69,
+      "http_status": 200,
+      "success": true,
+      "error_code": null,
+      "request_id": "fc595812-78c1-4e22-b1e9-f962e47b21c2",
+      "tests": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "results": [
+          {
+            "name": "HTTP 200",
+            "passed": true,
+            "consoleLogs": []
+          },
+          {
+            "name": "successful media result",
+            "passed": true,
+            "consoleLogs": []
+          }
+        ]
+      },
+      "type": "video",
+      "title": "我不下班，你们就别想清净，叫你们白天的时候不要来堵我们干活，要互相配合。这下好了吧，为了赶工程进度，白天哒哒哒晚上也哒哒哒",
+      "note_id": null,
+      "images": 0,
+      "videos": 1,
+      "live_photos": 0,
+      "media_checks": [
+        {
+          "kind": "video",
+          "status": 200,
+          "content_type": "video/mp4",
+          "bytes_read": 1024,
+          "magic_hex": "000000206674797069736f6d"
+        },
+        {
+          "kind": "cover",
+          "status": 200,
+          "content_type": "image/jpeg",
+          "bytes_read": 1024,
+          "magic_hex": "ffd8ffe000104a4649460001"
+        }
+      ]
+    },
+    {
+      "case": "抖音-极目新闻",
+      "share_url": "https://v.douyin.com/QvqSJKtAXLQ/",
+      "postman_exit": 0,
+      "seconds": 2.34,
+      "http_status": 200,
+      "success": true,
+      "error_code": null,
+      "request_id": "668af33d-5734-4d70-a9ee-92b4ea41a6bb",
+      "tests": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "results": [
+          {
+            "name": "HTTP 200",
+            "passed": true,
+            "consoleLogs": []
+          },
+          {
+            "name": "successful media result",
+            "passed": true,
+            "consoleLogs": []
+          }
+        ]
+      },
+      "type": "video",
+      "title": "#媒体原创  产品亮相APEC晚宴、全线售罄，广东荔枝冰酒酒庄少庄主被网友感动哭了！喉咙发紧、哽咽几次又笑着落泪：默默做了29年，终于被看到了。",
+      "note_id": null,
+      "images": 0,
+      "videos": 1,
+      "live_photos": 0,
+      "media_checks": [
+        {
+          "kind": "video",
+          "status": 200,
+          "content_type": "video/mp4",
+          "bytes_read": 1024,
+          "magic_hex": "000000206674797069736f6d"
+        },
+        {
+          "kind": "cover",
+          "status": 200,
+          "content_type": "image/jpeg",
+          "bytes_read": 1024,
+          "magic_hex": "ffd8ffe000104a4649460001"
+        }
+      ]
+    },
+    {
+      "case": "抖音-Lucy",
+      "share_url": "https://v.douyin.com/yfv7UaDSJNw/",
+      "postman_exit": 0,
+      "seconds": 1.95,
+      "http_status": 200,
+      "success": true,
+      "error_code": null,
+      "request_id": "74a9dcf3-0655-4d40-862b-7e19e0838c1f",
+      "tests": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "results": [
+          {
+            "name": "HTTP 200",
+            "passed": true,
+            "consoleLogs": []
+          },
+          {
+            "name": "successful media result",
+            "passed": true,
+            "consoleLogs": []
+          }
+        ]
+      },
+      "type": "video",
+      "title": "不会真被我同事说中吧#小猫治愈世界 #小奶猫 #工程机械",
+      "note_id": null,
+      "images": 0,
+      "videos": 1,
+      "live_photos": 0,
+      "media_checks": [
+        {
+          "kind": "video",
+          "status": 200,
+          "content_type": "video/mp4",
+          "bytes_read": 1024,
+          "magic_hex": "0000001c6674797069736f6d"
+        },
+        {
+          "kind": "cover",
+          "status": 200,
+          "content_type": "image/jpeg",
+          "bytes_read": 1024,
+          "magic_hex": "ffd8ffe000104a4649460001"
+        }
+      ]
+    },
+    {
+      "case": "小红书-GitHub飙升榜",
+      "share_url": "https://xhslink.cn/o/6EOP50f0cGF",
+      "postman_exit": 0,
+      "seconds": 1.54,
+      "http_status": 200,
+      "success": true,
+      "error_code": null,
+      "request_id": "1b9e700a-94f0-4363-940a-98be811e2eaa",
+      "tests": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "results": [
+          {
+            "name": "HTTP 200",
+            "passed": true,
+            "consoleLogs": []
+          },
+          {
+            "name": "successful media result",
+            "passed": true,
+            "consoleLogs": []
+          }
+        ]
+      },
+      "type": "image",
+      "title": "GitHub飙升榜｜三个新面孔挤进涨星榜",
+      "note_id": "6af91a0c000000002b01c3b1",
+      "images": 13,
+      "videos": 0,
+      "live_photos": 0,
+      "media_checks": [
+        {
+          "kind": "image",
+          "status": 200,
+          "content_type": "image/jpeg",
+          "bytes_read": 1024,
+          "magic_hex": "ffd8ffe000104a4649460001"
+        }
+      ]
+    },
+    {
+      "case": "小红书-我知道你贵",
+      "share_url": "https://xhslink.cn/o/2ti8G1HRgjE",
+      "postman_exit": 0,
+      "seconds": 1.11,
+      "http_status": 200,
+      "success": true,
+      "error_code": null,
+      "request_id": "223e7d1d-f3e5-4ce0-9d68-101a6dc52645",
+      "tests": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "results": [
+          {
+            "name": "HTTP 200",
+            "passed": true,
+            "consoleLogs": []
+          },
+          {
+            "name": "successful media result",
+            "passed": true,
+            "consoleLogs": []
+          }
+        ]
+      },
+      "type": "video",
+      "title": "我知道你贵，也没想到你这么贵啊",
+      "note_id": "6b0816420000000016031991",
+      "images": 0,
+      "videos": 1,
+      "live_photos": 0,
+      "media_checks": [
+        {
+          "kind": "video",
+          "status": 200,
+          "content_type": "video/mp4",
+          "bytes_read": 1024,
+          "magic_hex": "000000206674797069736f6d"
+        },
+        {
+          "kind": "cover",
+          "status": 200,
+          "content_type": "image/jpeg",
+          "bytes_read": 1024,
+          "magic_hex": "ffd8ffe000104a4649460001"
+        }
+      ]
+    },
+    {
+      "case": "小红书-你们就宠它吧",
+      "share_url": "https://xhslink.cn/o/ARUVKPt2J50",
+      "postman_exit": 0,
+      "seconds": 1.01,
+      "http_status": 200,
+      "success": true,
+      "error_code": null,
+      "request_id": "77af215b-dbd5-4f6a-8027-be3624e93665",
+      "tests": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "results": [
+          {
+            "name": "HTTP 200",
+            "passed": true,
+            "consoleLogs": []
+          },
+          {
+            "name": "successful media result",
+            "passed": true,
+            "consoleLogs": []
+          }
+        ]
+      },
+      "type": "video",
+      "title": "送礼这样做，越送越简单～",
+      "note_id": "6b08e74f000000001603dbee",
+      "images": 0,
+      "videos": 1,
+      "live_photos": 0,
+      "media_checks": [
+        {
+          "kind": "video",
+          "status": 200,
+          "content_type": "video/mp4",
+          "bytes_read": 1024,
+          "magic_hex": "000000206674797069736f6d"
+        },
+        {
+          "kind": "cover",
+          "status": 200,
+          "content_type": "image/jpeg",
+          "bytes_read": 1024,
+          "magic_hex": "ffd8ffe000104a4649460001"
+        }
+      ],
+      "content_identity_check": {
+        "requested_share_caption": "你们就宠它吧！",
+        "resolved_note_id": "6b08e74f000000001603dbee",
+        "selected_note_id_matches_resolved_url": true,
+        "page_title": "送礼这样做，越送越简单～ - 小红书",
+        "og_title_matches_selected_title": true,
+        "warning": "分享文案与短链当前返回页面标题不同；未确认用户预期内容。"
+      }
+    }
+  ],
+  "summary": {
+    "parse_pass": 6,
+    "parse_total": 6,
+    "postman_assertions_pass": 12,
+    "representative_media_checks_pass": 11
+  },
+  "limitations": [
+    "仅本地当前代码，未测试线上或微信真机。",
+    "临时容器使用 IPv4 DNS-over-HTTPS；公网地址和 TLS 校验保留。",
+    "IFPHP_API_KEY 未配置，本次未覆盖该回退来源。",
+    "每个代表媒体仅读取前1024字节，未完整下载或验证相册保存。"
+  ]
+}

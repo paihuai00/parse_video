@@ -1,0 +1,161 @@
+<div id="save-cancel-design" class="viz-carousel viz-dotted-background" aria-label="保存按钮交互方案" data-previous-label="上一个方案" data-next-label="下一个方案">
+  <section data-variant="同位换态 · 推荐" aria-label="同位换态">
+    <div class="sc-stage"><div class="sc-product" data-design="swap" aria-label="同位换态保存按钮">
+      <div class="sc-meta"><span>小红书 · 图集</span><span>6 项</span></div>
+      <h3>噜噜：我和你最最好</h3>
+      <div class="sc-media"><span><i data-lucide="image" aria-hidden="true"></i> 动态图 · MP4</span><span>1 / 6</span></div>
+      <p class="sc-hint">这一项以 MP4 短视频保存到相册。</p>
+      <div class="sc-feedback" aria-live="polite"><span class="sc-status">选择当前项或全部保存</span><div class="sc-track"><div class="sc-fill"></div></div></div>
+      <div class="sc-actions"><button class="sc-action sc-secondary cursor-interaction" data-target="single"><span class="sc-label">保存动态图</span></button><button class="sc-action sc-primary cursor-interaction" data-target="all"><span class="sc-label">全部保存 · 6 项</span></button></div>
+    </div></div>
+  </section>
+  <section data-variant="状态与取消分区" aria-label="状态与取消分区" hidden>
+    <div class="sc-stage"><div class="sc-product" data-design="split" aria-label="分区保存按钮">
+      <div class="sc-meta"><span>小红书 · 图集</span><span>6 项</span></div>
+      <h3>噜噜：我和你最最好</h3>
+      <div class="sc-media"><span><i data-lucide="image" aria-hidden="true"></i> 动态图 · MP4</span><span>1 / 6</span></div>
+      <p class="sc-hint">这一项以 MP4 短视频保存到相册。</p>
+      <div class="sc-feedback" aria-live="polite"><span class="sc-status">选择当前项或全部保存</span><div class="sc-track"><div class="sc-fill"></div></div></div>
+      <div class="sc-actions"><button class="sc-action sc-secondary cursor-interaction" data-target="single"><span class="sc-label">保存动态图</span></button><button class="sc-action sc-primary cursor-interaction" data-target="all"><span class="sc-label">全部保存 · 6 项</span></button></div>
+    </div></div>
+  </section>
+  <section data-variant="进度融合按钮" aria-label="进度融合按钮" hidden>
+    <div class="sc-stage"><div class="sc-product" data-design="fill" aria-label="进度融合保存按钮">
+      <div class="sc-meta"><span>小红书 · 图集</span><span>6 项</span></div>
+      <h3>噜噜：我和你最最好</h3>
+      <div class="sc-media"><span><i data-lucide="image" aria-hidden="true"></i> 动态图 · MP4</span><span>1 / 6</span></div>
+      <p class="sc-hint">这一项以 MP4 短视频保存到相册。</p>
+      <div class="sc-feedback" aria-live="polite"><span class="sc-status">选择当前项或全部保存</span><div class="sc-track"><div class="sc-fill"></div></div></div>
+      <div class="sc-actions"><button class="sc-action sc-secondary cursor-interaction" data-target="single"><span class="sc-label">保存动态图</span></button><button class="sc-action sc-primary cursor-interaction" data-target="all"><span class="sc-label">全部保存 · 6 项</span></button></div>
+    </div></div>
+  </section>
+</div>
+<style>
+  #save-cancel-design .sc-stage { min-height: 370px; display: grid; place-items: center; padding: 20px 12px; box-sizing: border-box; }
+  #save-cancel-design .sc-product { --sc-bg: light-dark(#fff,#21212b); --sc-text: light-dark(#20263b,#eeeaf9); --sc-muted: light-dark(#67748a,#b6b0c7); --sc-purple: light-dark(#6652bd,#b9a6ff); --sc-soft: light-dark(#f0edfc,#343043); --sc-edge: light-dark(#e3e8f1,#45414f); --sc-on: light-dark(#fff,#211634); --sc-duration: 240ms; width: 100%; max-width: 380px; padding: 22px; box-sizing: border-box; border: 1px solid var(--sc-edge); border-radius: 24px; background: var(--sc-bg); color: var(--sc-text); font-family: -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; font-size: 14px; line-height: 1.5; }
+  #save-cancel-design .sc-meta { display: flex; justify-content: space-between; color: var(--sc-muted); font-size: 12px; margin-bottom: 10px; }
+  #save-cancel-design .sc-product h3 { margin: 0; font-size: 17px; line-height: 1.6; font-weight: 500; }
+  #save-cancel-design .sc-media { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding: 14px; border-radius: 12px; background: var(--sc-soft); color: var(--sc-purple); font-size: 12px; }
+  #save-cancel-design .sc-media > span:first-child { display: flex; align-items: center; gap: 8px; }
+  #save-cancel-design .sc-media svg { width: 18px; height: 18px; }
+  #save-cancel-design .sc-hint { margin: 12px 0 0; color: var(--sc-muted); font-size: 12px; }
+  #save-cancel-design .sc-feedback { min-height: 62px; display: flex; flex-direction: column; justify-content: center; gap: 9px; font-size: 12px; color: var(--sc-muted); }
+  #save-cancel-design .sc-product[data-state="running"] .sc-feedback { color: var(--sc-purple); }
+  #save-cancel-design .sc-track { height: 4px; border-radius: 4px; overflow: hidden; background: var(--sc-soft); visibility: hidden; }
+  #save-cancel-design .sc-product[data-state="running"] .sc-track { visibility: visible; }
+  #save-cancel-design .sc-fill { height: 100%; width: 0; background: var(--sc-purple); transition: width 180ms ease; }
+  #save-cancel-design .sc-actions { display: flex; gap: 8px; }
+  #save-cancel-design .sc-action { position: relative; flex: 1; min-width: 0; height: 50px; padding: 0 8px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; transition: background-color var(--sc-duration),opacity var(--sc-duration),transform 140ms; -webkit-tap-highlight-color: transparent; }
+  #save-cancel-design .sc-action:active:not(:disabled) { transform: scale(.975); }
+  #save-cancel-design .sc-primary { background: var(--sc-purple); color: var(--sc-on); }
+  #save-cancel-design .sc-secondary { background: var(--sc-soft); color: var(--sc-purple); }
+  #save-cancel-design .sc-action:disabled { opacity: .45; cursor: default; }
+  #save-cancel-design .sc-label { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 7px; pointer-events: none; }
+  #save-cancel-design .sc-label svg { width: 16px; height: 16px; flex-shrink: 0; }
+  #save-cancel-design .sc-label.sc-enter { animation: sc-label-in var(--sc-duration) cubic-bezier(.2,.8,.2,1) both; }
+  #save-cancel-design .sc-product[data-design="swap"] .sc-action.sc-active { animation: sc-press var(--sc-duration) ease both; }
+  #save-cancel-design .sc-product[data-design="split"] .sc-action.sc-active { background: var(--sc-soft); color: var(--sc-purple); padding: 0; justify-content: stretch; }
+  #save-cancel-design .sc-product[data-design="split"] .sc-active .sc-label { width: 100%; gap: 0; justify-content: stretch; }
+  #save-cancel-design .sc-left { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12px; }
+  #save-cancel-design .sc-right { min-height: 50px; min-width: 48px; display: flex; align-items: center; justify-content: center; border-left: 1px solid color-mix(in srgb,var(--sc-purple) 20%,transparent); background: color-mix(in srgb,var(--sc-purple) 8%,var(--sc-bg)); pointer-events: auto; }
+  #save-cancel-design .sc-product[data-design="fill"] .sc-action.sc-active { background: var(--sc-soft); color: var(--sc-purple); }
+  #save-cancel-design .sc-product[data-design="fill"] .sc-action.sc-active::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--sc-progress,0%); background: color-mix(in srgb,var(--sc-purple) 22%,var(--sc-soft)); transition: width 180ms ease; }
+  #save-cancel-design .sc-product[data-design="fill"][data-state="running"] .sc-track { visibility: hidden; }
+  #save-cancel-design .sc-product[data-state="success"] .sc-status { color: light-dark(#247154,#85cda4); }
+  #save-cancel-design .sc-product[data-state="stopping"] .sc-status { color: var(--sc-muted); }
+  @keyframes sc-label-in { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes sc-press { 0% { transform: scale(1); } 35% { transform: scale(.975); } 100% { transform: scale(1); } }
+  @keyframes sc-spin { to { transform: rotate(360deg); } }
+  #save-cancel-design .sc-spin { animation: sc-spin 1.1s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { #save-cancel-design .sc-action,#save-cancel-design .sc-label,#save-cancel-design .sc-fill { animation: none !important; transition: none !important; } #save-cancel-design .sc-spin { animation: none; } }
+  @media (max-width: 360px) { #save-cancel-design .sc-stage { padding: 12px 0; min-height: 370px; } #save-cancel-design .sc-product { padding: 18px 14px; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('save-cancel-design');
+  const icon = (name, extra = '') => `<i data-lucide="${name}" class="${extra}" aria-hidden="true"></i>`;
+  root.querySelectorAll('.sc-product').forEach(product => {
+    const buttons = [...product.querySelectorAll('.sc-action')];
+    const status = product.querySelector('.sc-status');
+    const fill = product.querySelector('.sc-fill');
+    const tuning = { duration: 240 };
+    let timer = null;
+    let stopTimer = null;
+    let badgeTimer = null;
+    let active = null;
+    let total = 6;
+    let completed = 0;
+    let percent = 0;
+    let phase = 'download';
+    const idleLabel = button => button.dataset.target === 'all' ? '全部保存 · 6 项' : '保存动态图';
+    const icons = () => { if (globalThis.lucide) lucide.createIcons(); };
+    const setLabel = (button, html, animate = false) => {
+      const label = button.querySelector('.sc-label');
+      label.innerHTML = html;
+      label.classList.toggle('sc-enter', animate);
+      icons();
+    };
+    function restore() {
+      buttons.forEach(button => { button.disabled = false; button.classList.remove('sc-active'); button.removeAttribute('aria-label'); setLabel(button, idleLabel(button)); });
+    }
+    function renderProgress() {
+      const overall = Math.min(99,Math.floor((completed + percent / 100) / total * 100));
+      fill.style.width = `${overall}%`;
+      active.style.setProperty('--sc-progress',`${overall}%`);
+      status.textContent = phase === 'album' ? `第 ${completed + 1}/${total} 项 · 正在写入相册` : `第 ${completed + 1}/${total} 项 · 下载 ${percent}%`;
+    }
+    function cancel() {
+      if (product.dataset.state !== 'running') return;
+      clearInterval(timer);
+      product.dataset.state = 'stopping';
+      active.disabled = true;
+      setLabel(active,'正在停止…');
+      status.textContent = phase === 'album' ? '等待本次相册写入完成…' : '正在取消…';
+      stopTimer = setTimeout(() => {
+        if (phase === 'album') completed++;
+        product.dataset.state = 'cancelled';
+        restore();
+        active = null;
+        status.textContent = `已取消，已保存 ${completed}/${total} 项`;
+      },500);
+    }
+    function start(button) {
+      clearInterval(timer); clearTimeout(stopTimer); clearTimeout(badgeTimer);
+      total = button.dataset.target === 'all' ? 6 : 1;
+      completed = 0; percent = 0; phase = 'download'; active = button;
+      product.dataset.state = 'running';
+      buttons.forEach(other => { other.disabled = other !== button; other.classList.toggle('sc-active',other === button); });
+      button.setAttribute('aria-label',product.dataset.design === 'split' ? '保存进行中，点击右侧取消' : '取消保存');
+      if (product.dataset.design === 'split') setLabel(button,`<span class="sc-left">${icon('loader-circle','sc-spin')}保存中</span><span class="sc-right">取消</span>`,true);
+      else setLabel(button,`${icon(product.dataset.design === 'fill' ? 'square' : 'loader-circle',product.dataset.design === 'swap' ? 'sc-spin' : '')}取消保存`,true);
+      renderProgress();
+      timer = setInterval(() => {
+        if (phase === 'album') { completed++; percent = 0; phase = 'download'; }
+        else { percent = Math.min(100,percent + 25); if (percent === 100) phase = 'album'; }
+        if (completed === total) {
+          clearInterval(timer);
+          const saved = active;
+          product.dataset.state = 'success'; restore(); active = null;
+          status.textContent = `已保存 ${total} 项内容到相册`;
+          setLabel(saved,`${icon('check')}已保存`,true);
+          badgeTimer = setTimeout(() => setLabel(saved,idleLabel(saved)),1500);
+          return;
+        }
+        renderProgress();
+      },500);
+    }
+    buttons.forEach(button => button.addEventListener('click',event => {
+      if (product.dataset.state === 'running') {
+        if (button !== active) return;
+        if (product.dataset.design === 'split' && !event.target.closest('.sc-right') && event.detail !== 0) return;
+        cancel();
+      } else if (product.dataset.state !== 'stopping') start(button);
+    }));
+    product.dataset.state = 'idle';
+    if (globalThis.Tweak) {
+      const tweak = new Tweak({ container: product, onChange: () => product.style.setProperty('--sc-duration',`${tuning.duration}ms`) });
+      tweak.addSlider(tuning,'duration',{label:'换态时长',min:160,max:440,step:20,unit:'ms'});
+    }
+  });
+})();
+</script>

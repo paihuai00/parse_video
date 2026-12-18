@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 17
-- **Last Active**: 2026-12-16
+- **Total Sessions**: 21
+- **Last Active**: 2026-12-18
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~492 | Active |
+| `journal-1.md` | ~568 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,10 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 21 | 2026-12-18 | Trellis closeout review for Douyin repair and timeout rollout | - | `main` |
+| 20 | 2026-12-18 | Apply VPS 45-second parse timeout and verify public results | - | `main` |
+| 19 | 2026-12-18 | 抖音修复提交部署与公网波动验收 | - | `main` |
+| 18 | 2026-12-18 | 修复抖音新站鉴权迁移与有界 MP4 备用源选择 | - | `main` |
 | 17 | 2026-12-16 | 后端慢请求遥测上线与最终验收归档 | - | `main` |
 | 16 | 2026-12-04 | 修复抖音 Live Photo 配对并部署 VPS | - | `main` |
 | 15 | 2026-12-01 | 小程序结果卡片与步骤条优化收尾 | - | `main` |

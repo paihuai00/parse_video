@@ -1,0 +1,135 @@
+<style>
+  #media-placeholder-preview { --mp-purple: light-dark(#6652bd, #aa98fa); --mp-soft: light-dark(#eeebfa, #322b4c); --mp-bg: light-dark(#f5f7fa, #181a23); --mp-card: light-dark(#fff, #222530); --mp-ink: light-dark(#20263b, #f0edf8); --mp-muted: light-dark(#72758a, #b1abc5); --mp-line: light-dark(#e3e8f1, #3c3d4d); --mp-fade:180ms; }
+  #media-placeholder-preview .mp-controls { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin-bottom:16px; }
+  #media-placeholder-preview .mp-controls label { min-width:130px; flex:1; }
+  #media-placeholder-preview .mp-stage { padding:24px 12px; display:flex; justify-content:center; }
+  #media-placeholder-preview .mp-app { box-sizing:border-box; width:100%; max-width:390px; background:var(--mp-bg); padding:20px 16px 24px; color:var(--mp-ink); border:1px solid var(--mp-line); border-radius:24px; font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; }
+  #media-placeholder-preview .mp-app * { box-sizing:border-box; }
+  #media-placeholder-preview .mp-app button { font:inherit; cursor:inherit; }
+  #media-placeholder-preview .mp-header { text-align:center; font-size:18px; font-weight:600; margin-bottom:20px; }
+  #media-placeholder-preview .mp-steps { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--mp-muted); margin-bottom:22px; gap:8px; }
+  #media-placeholder-preview .mp-step { display:flex; align-items:center; gap:5px; white-space:nowrap; }
+  #media-placeholder-preview .mp-step b { display:grid; place-items:center; width:23px; height:23px; border-radius:50%; background:var(--mp-soft); font-weight:500; }
+  #media-placeholder-preview .mp-step.active { color:var(--mp-purple); font-weight:600; }
+  #media-placeholder-preview .mp-step.active b { background:var(--mp-purple); color:light-dark(#fff,#211a39); }
+  #media-placeholder-preview .mp-back { color:var(--mp-muted); margin-bottom:16px; }
+  #media-placeholder-preview .mp-card { border:1px solid var(--mp-line); border-radius:18px; background:var(--mp-card); padding:16px; }
+  #media-placeholder-preview .mp-meta { display:flex; gap:8px; align-items:center; color:var(--mp-muted); font-size:12px; }
+  #media-placeholder-preview .mp-platform { display:inline-flex; align-items:center; gap:5px; padding:3px 7px; border-radius:5px; background:var(--mp-bg); color:var(--mp-ink); }
+  #media-placeholder-preview .mp-platform i { font-style:normal; color:light-dark(#e55456,#ff9696); }
+  #media-placeholder-preview .mp-title { font-size:18px; line-height:1.5; font-weight:600; margin:12px 0 8px; }
+  #media-placeholder-preview .mp-author { display:flex; gap:7px; align-items:center; color:var(--mp-muted); font-size:12px; margin-bottom:14px; }
+  #media-placeholder-preview .mp-avatar { display:grid; place-items:center; width:25px; height:25px; background:var(--mp-soft); color:var(--mp-purple); border-radius:50%; }
+  #media-placeholder-preview .mp-avatar svg { width:14px; height:14px; }
+  #media-placeholder-preview .mp-media { position:relative; width:100%; aspect-ratio:16/10; overflow:hidden; border-radius:13px; background:var(--mp-soft); isolation:isolate; }
+  #media-placeholder-preview .mp-placeholder { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; background:linear-gradient(145deg,light-dark(#f2effc,#302941),light-dark(#ebe7f8,#282438)); color:var(--mp-purple); opacity:1; transition:opacity var(--mp-fade) ease; }
+  #media-placeholder-preview .mp-image-icon { width:46px; height:46px; display:grid; place-items:center; color:var(--mp-purple); background:light-dark(#e5def8,#413657); border-radius:13px; }
+  #media-placeholder-preview .mp-image-icon svg { width:24px; height:24px; stroke-width:1.5; }
+  #media-placeholder-preview .mp-placeholder-text { color:var(--mp-muted); font-size:12px; }
+  #media-placeholder-preview .mp-retry { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:44px; min-width:130px; border:0; background:transparent; color:var(--mp-muted); padding:6px 10px; border-radius:6px; }
+  #media-placeholder-preview .mp-retry strong { font-size:12px; font-weight:400; color:var(--mp-purple); }
+  #media-placeholder-preview .mp-photo { position:absolute; inset:0; opacity:0; transition:opacity var(--mp-fade) ease; overflow:hidden; background:linear-gradient(180deg,light-dark(#bed1dc,#475f71) 0%,light-dark(#dae1db,#73838c) 67%,light-dark(#6f8e78,#466c55) 67%); }
+  #media-placeholder-preview .mp-photo::before { content:""; position:absolute; width:70%; height:72%; background:light-dark(#6e8e7b,#375f4c); border-radius:50% 50% 0 0; left:-10%; top:48%; transform:rotate(18deg); }
+  #media-placeholder-preview .mp-photo::after { content:""; position:absolute; width:95%; height:85%; background:light-dark(#3e6354,#294a3f); border-radius:50% 50% 0 0; right:-20%; top:45%; transform:rotate(-20deg); }
+  #media-placeholder-preview .mp-sun { position:absolute; width:34px; height:34px; border-radius:50%; background:light-dark(#fff4d0,#e5d09c); right:23%; top:20%; }
+  #media-placeholder-preview .mp-photo-caption { position:absolute; left:18px; top:20px; z-index:1; color:light-dark(#263e42,#f2f1df); font-size:18px; letter-spacing:3px; font-weight:500; }
+  #media-placeholder-preview .mp-badge { position:absolute; z-index:3; left:10px; bottom:10px; border-radius:5px; padding:3px 7px; background:light-dark(#333544aa,#161621cc); color:light-dark(#fff,#f1eef8); font-size:11px; pointer-events:none; }
+  #media-placeholder-preview .mp-counter { position:absolute; right:10px; top:10px; z-index:3; border-radius:12px; padding:2px 8px; background:light-dark(#333544aa,#161621cc); color:light-dark(#fff,#f1eef8); font-size:11px; }
+  #media-placeholder-preview .mp-media[data-state="ready"] .mp-photo { opacity:1; }
+  #media-placeholder-preview .mp-media[data-state="ready"] .mp-placeholder { opacity:0; pointer-events:none; }
+  #media-placeholder-preview .mp-media[data-state="ready"] .mp-retry { visibility:hidden; }
+  #media-placeholder-preview .mp-save { width:100%; min-height:48px; margin-top:14px; padding:12px 6px; border-radius:12px; border:0; background:var(--mp-purple); color:light-dark(#fff,#211a39); font-weight:500; }
+  #media-placeholder-preview .mp-note { margin-top:12px; text-align:center; color:var(--mp-muted); font-size:11px; }
+  #media-placeholder-preview [hidden] { display:none !important; }
+  @media(max-width:380px) { #media-placeholder-preview .mp-stage { padding:16px 0; } #media-placeholder-preview .mp-app { padding:18px 12px; } #media-placeholder-preview .mp-card { padding:12px; } #media-placeholder-preview .mp-steps { font-size:11px; gap:3px; } }
+  @media(prefers-reduced-motion:reduce) { #media-placeholder-preview .mp-photo, #media-placeholder-preview .mp-placeholder { transition:none; } }
+</style>
+<div id="media-placeholder-preview">
+  <div class="mp-controls">
+    <label class="form-label">预览内容<select class="form-select" id="mp-kind"><option value="video">视频封面</option><option value="gallery">图集图片</option></select></label>
+    <label class="form-label">加载状态<select class="form-select" id="mp-state"><option value="loading">加载中</option><option value="ready">加载成功</option><option value="failed">加载失败</option></select></label>
+    <button type="button" class="btn btn-primary" id="mp-play">演示加载</button>
+  </div>
+  <div class="mp-stage viz-dotted-background">
+    <section class="mp-app" aria-label="视频助手图片占位预览">
+      <div class="mp-header">视频助手</div>
+      <div class="mp-steps"><span class="mp-step"><b>1</b>粘贴链接</span><span class="mp-step active"><b>2</b>预览内容</span><span class="mp-step"><b>3</b>保存相册</span></div>
+      <div class="mp-back">← 更换链接</div>
+      <article class="mp-card">
+        <div class="mp-meta"><span class="mp-platform"><i>红</i>小红书</span><span id="mp-type">视频</span></div>
+        <div class="mp-title">把喜欢的风景，好好留住。</div>
+        <div class="mp-author"><span class="mp-avatar" aria-hidden="true"><i data-lucide="user-round"></i></span>@原作者</div>
+        <div class="mp-media" id="mp-media" data-state="loading" aria-busy="true">
+          <div class="mp-photo" id="mp-photo" role="img" aria-label="用于演示淡入效果的山野示例封面" aria-hidden="true"><span class="mp-sun"></span><span class="mp-photo-caption">山野之间</span></div>
+          <div class="mp-placeholder">
+            <span class="mp-image-icon" id="mp-loading-icon" aria-hidden="true"><i data-lucide="image"></i></span>
+            <span class="mp-image-icon" id="mp-error-icon" aria-hidden="true" hidden><i data-lucide="image-off"></i></span>
+            <span class="mp-placeholder-text" id="mp-loading-label">封面加载中…</span>
+            <button type="button" class="mp-retry cursor-interaction" id="mp-retry" hidden><span>暂时没能加载</span><strong>点击重试</strong></button>
+          </div>
+          <span class="mp-badge" id="mp-badge">视频封面</span>
+          <span class="mp-counter" id="mp-counter" hidden>1 / 6</span>
+        </div>
+        <button type="button" class="mp-save cursor-interaction" id="mp-save">保存视频到相册</button>
+      </article>
+      <div class="mp-note" id="mp-status" role="status" aria-live="polite">占位效果演示 · 图片和加载结果均为模拟</div>
+    </section>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('media-placeholder-preview');
+  const el = id => root.querySelector('#mp-' + id);
+  const state = { kind:'video', phase:'loading', fade:180 };
+  let timer;
+  const validKinds = ['video', 'gallery'];
+  const validPhases = ['loading', 'ready', 'failed'];
+  function render() {
+    const gallery = state.kind === 'gallery';
+    const failed = state.phase === 'failed';
+    el('kind').value = state.kind;
+    el('state').value = state.phase;
+    el('media').dataset.state = state.phase;
+    el('media').setAttribute('aria-busy', String(state.phase === 'loading'));
+    el('photo').setAttribute('aria-hidden', String(state.phase !== 'ready'));
+    el('loading-icon').hidden = failed;
+    el('error-icon').hidden = !failed;
+    el('loading-label').hidden = failed;
+    el('loading-label').textContent = gallery ? '图片加载中…' : '封面加载中…';
+    el('retry').hidden = !failed;
+    el('counter').hidden = !gallery;
+    el('badge').textContent = gallery ? '图片预览' : '视频封面';
+    el('type').textContent = gallery ? '图集 · 6 张' : '视频';
+    el('save').textContent = gallery ? '保存当前图片' : '保存视频到相册';
+    root.style.setProperty('--mp-fade', state.fade + 'ms');
+    el('status').textContent = '占位效果演示 · 图片和加载结果均为模拟';
+  }
+  function save() {
+    window.openai?.setWidgetState?.({ modelContent:{content:state.kind, status:state.phase}, privateContent:{kind:state.kind, phase:state.phase} })?.catch(() => {});
+  }
+  function restore(value) {
+    clearTimeout(timer);
+    const data = value?.privateContent || {};
+    if (validKinds.includes(data.kind)) state.kind = data.kind;
+    if (validPhases.includes(data.phase)) state.phase = data.phase;
+    render();
+  }
+  function play() {
+    clearTimeout(timer);
+    state.phase = 'loading';
+    render(); save();
+    timer = setTimeout(() => { state.phase = 'ready'; render(); save(); }, 1400);
+  }
+  el('kind').addEventListener('change', e => { clearTimeout(timer); state.kind=e.target.value; render(); save(); });
+  el('state').addEventListener('change', e => { clearTimeout(timer); state.phase=e.target.value; render(); save(); });
+  el('play').addEventListener('click', play);
+  el('retry').addEventListener('click', play);
+  el('save').addEventListener('click', () => { el('status').textContent='这里仅预览图片加载效果，不会实际下载'; });
+  restore(window.openai?.widgetState);
+  window.addEventListener('openai:set_globals', e => { if(e.detail?.globals?.widgetState) restore(e.detail.globals.widgetState); });
+  if(globalThis.Tweak) {
+    const tweak = new Tweak({container:el('media'), onChange:render});
+    tweak.addSlider(state, 'fade', {label:'图片淡入时长', min:120, max:300, step:20, unit:'ms'});
+  }
+})();
+</script>

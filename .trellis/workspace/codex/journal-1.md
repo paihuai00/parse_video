@@ -490,3 +490,79 @@ d083d5f 已推送并部署。原短链在本机 8000 和公网均返回 200，2 
 ### Next Steps
 
 - 已完成上线；日志使用docker logs parse_video-api-1查看，容量共享约30MB轮转，不承诺固定保留天数。
+
+
+## Session 18: 修复抖音新站鉴权迁移与有界 MP4 备用源选择
+
+**Date**: 2026-12-18
+**Task**: 修复抖音新站鉴权迁移与有界 MP4 备用源选择
+**Branch**: `main`
+
+### Summary
+
+Independent Paseo worker gpt-6.1-sol implemented approved Douyin-only keyed gateway migration and bounded same-work MP4 fallback. Coordinator reviewed code/specs and independently passed A/B/padded-B Docker HTTP, identity/cache/auth checks and full MP4 downloads (71393220 and 2132315 bytes), complete box structure and all 34 container source hashes. Worker full suite 614 passed; Ruff/Mypy/compileall/OpenAPI passed. Task archived with no commit. No Git writes or VPS deployment; existing output/ retained.
+
+### Git Commits
+
+(No commits - planning session)
+
+### Status
+
+[OK] **Completed**
+
+
+## Session 19: 抖音修复提交部署与公网波动验收
+
+**Date**: 2026-12-18
+**Task**: 抖音修复提交部署与公网波动验收
+**Branch**: `main`
+
+### Summary
+
+User-authorized code commits 45d3529, 668bdba, c3464b6 pushed and VPS deployed c3464b6 healthy; all 34 running source hashes and runtime invariants verified, local Docker healthy, 626 tests pass. Final candidate A/B plus full downloads pass; final fresh public acceptance remains blocked: repeated A/B 504, padded B 200 in 7.831s and full 2132315-byte MP4 passes. Bounded VPS original provider transport observes HTTP522/empty body at13.683s; later local same implementation returns200 at3.886s. No admission queuing demonstrated (parse_queue0). Rollback and all failure evidence retained; temporary candidate removed. No new timeout/DNS/TLS/security policy changes. Task deployment.md records exact evidence and limits; unrelated output/workspace edits preserved.
+
+### Git Commits
+
+(No commits - planning session)
+
+### Status
+
+[OK] **Completed**
+
+
+## Session 20: Apply VPS 45-second parse timeout and verify public results
+
+**Date**: 2026-12-18
+**Task**: Apply VPS 45-second parse timeout and verify public results
+**Branch**: `main`
+
+### Summary
+
+Applied configuration-only VPS parse total 45s and target Nginx parse read/send 60s on unchanged c3464b6 image; healthy and runtime invariants verified. Public fresh B padded/trimmed passed with matching identity; complete 2132315-byte media GET passed. C completed PROVIDER_EXHAUSTED at 21.67s, public non-JSON 502: provider availability remains partial, not total-deadline expiry. Detailed private evidence and task timeout-extension record retained; no Git writes.
+
+### Git Commits
+
+(No commits - planning session)
+
+### Status
+
+[OK] **Completed**
+
+
+## Session 21: Trellis closeout review for Douyin repair and timeout rollout
+
+**Date**: 2026-12-18
+**Task**: Trellis closeout review for Douyin repair and timeout rollout
+**Branch**: `main`
+
+### Summary
+
+Verified existing archived task and completed local AC1-AC5; retained 626-test quality evidence and configuration/live acceptance records. Synchronized task metadata and validation follow-up to actual VPS parse45/nginx60, healthy unchanged image, and partial public acceptance (B passes, C PROVIDER_EXHAUSTED). Existing specs already cover configurable Deadline and budget separation; no new contract. No active task, no new archive needed; session_auto_commit false. Record-only closeout, no implementation changes, repeat live traffic, Git writes or changes to output/.
+
+### Git Commits
+
+(No commits - planning session)
+
+### Status
+
+[OK] **Completed**

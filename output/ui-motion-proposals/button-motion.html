@@ -1,0 +1,227 @@
+<div id="button-motion-preview">
+  <div class="bm-stage viz-dotted-background">
+    <div class="bm-options" aria-label="按钮动效体验设置">
+      <label>体验内容<select class="cursor-interaction" aria-label="体验内容"><option value="gallery">图片图集</option><option value="live">含动态图的图集</option><option value="video">视频</option></select></label>
+      <label class="bm-switch"><input type="checkbox" checked aria-label="开启按钮动效">按钮动效</label>
+    </div>
+    <div class="bm-phone" aria-label="视频助手当前页面按钮动效预览">
+      <div class="bm-system"><span>9:41</span><span>••• ▰</span></div>
+      <div class="bm-nav"><strong>视频助手</strong><span class="bm-capsule" aria-label="微信菜单">••• ◉</span></div>
+      <div class="bm-scroll">
+        <div class="bm-banner"><strong>把喜欢的，<br>好好留住。</strong><span>永久免费，支持主流平台</span><div class="bm-banner-art" aria-hidden="true">↓</div></div>
+        <div class="bm-steps"><span><b>1</b>粘贴链接</span><span><b>2</b>预览内容</span><span><b>3</b>保存相册</span></div>
+        <div class="bm-input-view" hidden>
+          <div class="bm-heading">从一条分享链接开始</div>
+          <div class="bm-input-card">
+            <div class="bm-input-label"><label for="bm-url">粘贴分享链接</label><button class="bm-clear cursor-interaction" data-action="clear" aria-label="清空链接"><i data-lucide="x" aria-hidden="true"></i></button></div>
+            <textarea id="bm-url" placeholder="粘贴链接，或包含链接的分享文案" spellcheck="false">https://www.xiaohongshu.com/explore/DEMO</textarea>
+            <div class="bm-parse-row"><button class="bm-button bm-primary cursor-interaction" data-action="parse"><span class="bm-button-icon"></span><span class="bm-button-label">解析内容</span></button><button class="bm-button bm-text cursor-interaction" data-action="cancel" hidden>取消</button></div>
+            <div class="bm-hint">识别分享文案中的链接，粘贴后点击解析。</div>
+            <div class="bm-input-error" role="alert" hidden></div>
+          </div>
+          <div class="bm-guide"><strong>去原平台复制分享链接</strong><span>1. 找到想保留的内容</span><span>2. 点击分享，复制链接</span><span>3. 回到这里粘贴并解析</span></div>
+        </div>
+        <div class="bm-result-view">
+          <button class="bm-button bm-text bm-edit cursor-interaction" data-action="edit"><span class="bm-back-arrow">←</span>更换链接</button>
+          <div class="bm-result-card">
+            <div class="bm-meta">小红书 · 图集 · 5 项</div>
+            <div class="bm-title">周末的五个瞬间，想全部留下。</div>
+            <div class="bm-author">@山野慢游</div>
+            <div class="bm-media" aria-label="示例媒体封面"><span class="bm-sun"></span><span class="bm-hill"></span><span class="bm-hill-front"></span><span class="bm-media-word">山野 / WEEKEND</span><span class="bm-media-type">静态图片</span><span class="bm-media-count">1 / 5</span></div>
+            <div class="bm-gallery"><button class="bm-button bm-arrow cursor-interaction" data-action="prev" aria-label="上一张"><span>←</span></button><span>点按预览 · 左右切换</span><button class="bm-button bm-arrow cursor-interaction" data-action="next" aria-label="下一张"><span>→</span></button></div>
+            <div class="bm-live-note" hidden>这一项以 MP4 短视频保存到相册。</div>
+            <div class="bm-feedback" role="status" aria-live="polite" hidden></div>
+            <div class="bm-save-row"><button class="bm-button bm-secondary cursor-interaction" data-action="save-one"><span class="bm-button-icon"></span><span class="bm-button-label">保存当前图片</span></button><button class="bm-button bm-primary cursor-interaction" data-action="save-all"><span class="bm-button-icon"></span><span class="bm-button-label">全部保存 · 5 项</span></button></div>
+          </div>
+        </div>
+        <div class="bm-version">v1.6.5</div>
+      </div><div class="bm-home-bar"></div>
+    </div>
+    <div class="bm-note">仅演示按钮交互 · 内容、进度和保存结果均为模拟</div>
+  </div>
+</div>
+<style>
+  #button-motion-preview { color-scheme: light dark; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; }
+  #button-motion-preview .bm-stage { --bm-page:light-dark(#f5f7fa,#191c28); --bm-paper:light-dark(#fff,#252938); --bm-ink:light-dark(#20263b,#edf0f7); --bm-muted:light-dark(#65718b,#b1bad0); --bm-line:light-dark(#e3e8f1,#3e455a); --bm-accent:light-dark(#6652bd,#baa9ff); --bm-on-accent:light-dark(#fff,#242039); --bm-soft:light-dark(#edeaff,#37314f); --bm-green:light-dark(#247154,#90d5b5); --bm-green-bg:light-dark(#eef9f3,#233d33); --bm-red:light-dark(#b43e44,#ffafb3); display:flex; flex-direction:column; align-items:center; gap:16px; padding:18px 0; color:var(--bm-ink); }
+  #button-motion-preview .bm-options { display:flex; gap:18px; align-items:flex-end; width:min(390px,100%); }
+  #button-motion-preview .bm-options > label:first-child { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--bm-muted); }
+  #button-motion-preview select { min-height:42px; border:1px solid var(--bm-line); border-radius:10px; padding:7px 10px; background:var(--bm-paper); color:var(--bm-ink); font:inherit; font-size:13px; }
+  #button-motion-preview .bm-switch { display:flex; gap:7px; align-items:center; min-height:44px; flex:none; font-size:12px; }
+  #button-motion-preview .bm-switch input { width:17px; height:17px; accent-color:var(--bm-accent); }
+  #button-motion-preview .bm-phone { --bm-press:.975; --bm-duration:180ms; position:relative; width:min(390px,100%); height:750px; border:1px solid var(--bm-line); border-radius:30px; background:var(--bm-page); color:var(--bm-ink); overflow:hidden; font-size:14px; line-height:1.55; }
+  #button-motion-preview .bm-phone * { box-sizing:border-box; }
+  #button-motion-preview .bm-system { height:35px; padding:12px 24px 0; display:flex; align-items:center; justify-content:space-between; font-size:12px; }
+  #button-motion-preview .bm-nav { height:53px; padding:0 20px; display:flex; align-items:center; justify-content:space-between; }
+  #button-motion-preview .bm-nav strong { font-size:16px; font-weight:500; }
+  #button-motion-preview .bm-capsule { border:1px solid var(--bm-line); border-radius:20px; padding:3px 11px; background:var(--bm-paper); letter-spacing:3px; }
+  #button-motion-preview .bm-scroll { height:calc(100% - 111px); overflow-y:auto; padding:16px; scrollbar-width:thin; }
+  #button-motion-preview .bm-banner { position:relative; background:var(--bm-soft); border-radius:18px; padding:20px; margin-bottom:18px; }
+  #button-motion-preview .bm-banner strong { display:block; font-size:22px; line-height:1.4; font-weight:500; }
+  #button-motion-preview .bm-banner > span { display:block; font-size:11px; color:var(--bm-muted); margin-top:7px; }
+  #button-motion-preview .bm-banner-art { position:absolute; right:27px; top:24px; width:46px; height:59px; border:7px solid var(--bm-paper); border-radius:12px; transform:rotate(-8deg); display:grid; place-items:center; font-size:27px; color:var(--bm-accent); box-shadow:8px 6px 0 color-mix(in srgb,var(--bm-accent) 23%,transparent); }
+  #button-motion-preview .bm-steps { display:flex; justify-content:space-between; gap:6px; margin-bottom:18px; font-size:11px; color:var(--bm-muted); }
+  #button-motion-preview .bm-steps span { display:flex; gap:5px; align-items:center; }
+  #button-motion-preview .bm-steps b { display:grid; place-items:center; width:23px; height:23px; border:1px solid var(--bm-line); border-radius:50%; font-weight:500; }
+  #button-motion-preview .bm-steps .bm-step-active { color:var(--bm-accent); }
+  #button-motion-preview .bm-step-active b { background:var(--bm-accent); color:var(--bm-on-accent); border-color:var(--bm-accent); }
+  #button-motion-preview .bm-heading { font-size:18px; font-weight:500; margin-bottom:12px; }
+  #button-motion-preview .bm-input-card, #button-motion-preview .bm-result-card, #button-motion-preview .bm-guide { border:1px solid var(--bm-line); border-radius:18px; background:var(--bm-paper); padding:16px; }
+  #button-motion-preview .bm-input-label { display:flex; align-items:center; justify-content:space-between; min-height:44px; margin-bottom:6px; font-size:13px; font-weight:500; }
+  #button-motion-preview textarea { display:block; width:100%; height:92px; padding:12px; border:1px solid var(--bm-line); border-radius:10px; background:var(--bm-page); color:var(--bm-ink); font:inherit; font-size:16px; line-height:1.5; resize:none; }
+  #button-motion-preview .bm-phone button { font:inherit; margin:0; border:0; color:inherit; background:transparent; min-height:44px; }
+  #button-motion-preview .bm-button, #button-motion-preview .bm-clear { position:relative; overflow:hidden; isolation:isolate; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:11px 12px; border-radius:11px; touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:transform var(--bm-duration) cubic-bezier(.2,.8,.2,1),background-color var(--bm-duration) ease,color var(--bm-duration) ease; }
+  #button-motion-preview .bm-phone .bm-primary { background:var(--bm-accent); color:var(--bm-on-accent); font-weight:500; }
+  #button-motion-preview .bm-phone .bm-secondary { background:var(--bm-soft); color:var(--bm-accent); border:1px solid color-mix(in srgb,var(--bm-accent) 18%,var(--bm-line)); }
+  #button-motion-preview .bm-phone .bm-text { color:var(--bm-muted); }
+  #button-motion-preview .bm-button::before, #button-motion-preview .bm-clear::before { content:""; position:absolute; inset:0; z-index:0; background:currentColor; opacity:0; pointer-events:none; border-radius:inherit; }
+  #button-motion-preview .bm-button > *, #button-motion-preview .bm-clear > * { position:relative; z-index:1; }
+  #button-motion-preview .bm-button:active:not(:disabled), #button-motion-preview .bm-clear:active:not(:disabled) { transform:translateY(1px) scale(var(--bm-press)); }
+  #button-motion-preview .bm-button:active:not(:disabled)::before, #button-motion-preview .bm-clear:active:not(:disabled)::before { opacity:.08; }
+  #button-motion-preview .bm-button.bm-tapped::before, #button-motion-preview .bm-clear.bm-tapped::before { animation:bm-button-light 320ms ease-out; }
+  #button-motion-preview .bm-clear { width:44px; height:44px; padding:10px; flex:none; color:var(--bm-muted); }
+  #button-motion-preview .bm-clear svg { width:18px; height:18px; }
+  #button-motion-preview .bm-parse-row { display:flex; gap:8px; margin-top:14px; }
+  #button-motion-preview .bm-parse-row > .bm-primary { flex:1; min-height:48px; }
+  #button-motion-preview .bm-phone button:disabled { cursor:default; }
+  #button-motion-preview .bm-phone .bm-button:disabled { background:var(--bm-soft); color:color-mix(in srgb,var(--bm-accent) 80%,var(--bm-ink)); }
+  #button-motion-preview .bm-phone .bm-button.bm-busy:disabled { background:var(--bm-accent); color:var(--bm-on-accent); }
+  #button-motion-preview .bm-phone .bm-button.bm-secondary.bm-busy:disabled { background:var(--bm-soft); color:var(--bm-accent); }
+  #button-motion-preview .bm-hint { margin-top:12px; color:var(--bm-muted); font-size:12px; line-height:1.65; }
+  #button-motion-preview .bm-input-error { margin-top:10px; color:var(--bm-red); font-size:12px; }
+  #button-motion-preview .bm-guide { margin-top:14px; font-size:12px; color:var(--bm-muted); }
+  #button-motion-preview .bm-guide strong { display:block; font-weight:500; color:var(--bm-ink); margin-bottom:6px; }
+  #button-motion-preview .bm-guide span { display:block; margin-top:4px; }
+  #button-motion-preview .bm-edit { min-height:44px; justify-content:flex-start; padding-left:0; margin-bottom:8px !important; }
+  #button-motion-preview .bm-back-arrow, #button-motion-preview .bm-arrow span { display:inline-block; transition:transform var(--bm-duration) cubic-bezier(.2,.8,.2,1); }
+  #button-motion-preview .bm-edit:active .bm-back-arrow, #button-motion-preview [data-action="prev"]:active span { transform:translateX(-3px); }
+  #button-motion-preview [data-action="next"]:active span { transform:translateX(3px); }
+  #button-motion-preview .bm-meta { font-size:11px; color:var(--bm-muted); margin-bottom:8px; }
+  #button-motion-preview .bm-title { font-size:17px; font-weight:500; line-height:1.5; }
+  #button-motion-preview .bm-author { font-size:12px; color:var(--bm-muted); margin:8px 0 14px; }
+  #button-motion-preview .bm-media { position:relative; height:188px; overflow:hidden; border-radius:12px; background:light-dark(#e0e6db,#40534e); }
+  #button-motion-preview .bm-media[data-frame="1"] { background:light-dark(#e9dbd8,#62515e); }
+  #button-motion-preview .bm-media[data-frame="2"] { background:light-dark(#d8e3eb,#3c5567); }
+  #button-motion-preview .bm-media[data-frame="3"] { background:light-dark(#ecdfc6,#63563f); }
+  #button-motion-preview .bm-media[data-frame="4"] { background:light-dark(#e1dcec,#504962); }
+  #button-motion-preview .bm-sun { position:absolute; width:39px; height:39px; background:light-dark(#fff3d2,#ddc49e); border-radius:50%; right:25%; top:22%; }
+  #button-motion-preview .bm-hill { position:absolute; width:145%; height:160px; border-radius:50%; background:light-dark(#90aa9d,#557364); top:47%; left:-20%; transform:rotate(-16deg); }
+  #button-motion-preview .bm-hill-front { position:absolute; width:130%; height:160px; border-radius:50%; background:light-dark(#526e5e,#304e40); top:77%; left:8%; transform:rotate(13deg); }
+  #button-motion-preview .bm-media-word { position:absolute; left:16px; top:17px; letter-spacing:2px; font-size:11px; color:light-dark(#3b5148,#e8eedf); }
+  #button-motion-preview .bm-media-type, #button-motion-preview .bm-media-count { position:absolute; top:12px; padding:4px 8px; border-radius:7px; background:var(--bm-paper); color:var(--bm-ink); font-size:11px; }
+  #button-motion-preview .bm-media-type { top:auto; bottom:12px; left:12px; }
+  #button-motion-preview .bm-media-count { right:12px; }
+  #button-motion-preview .bm-gallery { display:flex; align-items:center; gap:10px; margin-top:8px; }
+  #button-motion-preview .bm-gallery .bm-arrow { width:44px; flex:none; background:var(--bm-page); color:var(--bm-ink); }
+  #button-motion-preview .bm-gallery > span { flex:1; font-size:11px; text-align:center; color:var(--bm-muted); }
+  #button-motion-preview .bm-live-note { font-size:11px; color:var(--bm-muted); margin-top:8px; }
+  #button-motion-preview .bm-save-row { display:flex; gap:8px; margin-top:16px; }
+  #button-motion-preview .bm-save-row .bm-button { flex:1; min-width:0; min-height:48px; padding:12px 7px; font-size:12px; white-space:normal; }
+  #button-motion-preview .bm-feedback { margin-top:12px; font-size:12px; color:var(--bm-muted); }
+  #button-motion-preview .bm-feedback[data-state="done"] { background:var(--bm-green-bg); color:var(--bm-green); border-radius:10px; padding:10px; }
+  #button-motion-preview .bm-button-icon { display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  #button-motion-preview .bm-button-icon:empty { display:none; }
+  #button-motion-preview .bm-button-icon svg { width:16px; height:16px; }
+  #button-motion-preview .bm-spinner { display:inline-block; width:15px; height:15px; border:1.5px solid currentColor; border-right-color:transparent; border-radius:50%; animation:bm-spin 750ms linear infinite; }
+  #button-motion-preview .bm-button.bm-success { color:var(--bm-on-accent); background:var(--bm-accent); }
+  #button-motion-preview .bm-button.bm-success .bm-button-icon { animation:bm-confirm 220ms cubic-bezier(.2,.8,.2,1); }
+  #button-motion-preview .bm-button.bm-busy::after { content:""; position:absolute; left:0; bottom:0; width:var(--bm-progress,0%); height:3px; background:currentColor; opacity:.45; transition:width 240ms ease-out; pointer-events:none; }
+  #button-motion-preview .bm-version { color:var(--bm-muted); font-size:11px; padding:24px 0 10px; text-align:center; }
+  #button-motion-preview .bm-home-bar { position:absolute; left:calc(50% - 48px); bottom:8px; width:96px; height:4px; border-radius:4px; background:var(--bm-ink); }
+  #button-motion-preview .bm-note { font-size:12px; color:var(--bm-muted); text-align:center; }
+  #button-motion-preview [hidden] { display:none !important; }
+  #button-motion-preview .bm-off .bm-button, #button-motion-preview .bm-off .bm-clear, #button-motion-preview .bm-off .bm-button *, #button-motion-preview .bm-off .bm-button::before, #button-motion-preview .bm-off .bm-clear::before, #button-motion-preview .bm-off .bm-button::after { transition:none !important; animation:none !important; transform:none !important; }
+  #button-motion-preview .bm-off .bm-button:active::before, #button-motion-preview .bm-off .bm-clear:active::before { opacity:0; }
+  @keyframes bm-spin { to { transform:rotate(360deg); } }
+  @keyframes bm-confirm { from { opacity:.3; transform:scale(.7); } to { opacity:1; transform:scale(1); } }
+  @keyframes bm-button-light { from { opacity:.1; } to { opacity:0; } }
+  @media (prefers-reduced-motion:reduce) { #button-motion-preview .bm-phone *, #button-motion-preview .bm-phone *::before, #button-motion-preview .bm-phone *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
+  @media (max-width:400px) { #button-motion-preview .bm-scroll { padding-inline:14px; } #button-motion-preview .bm-input-card, #button-motion-preview .bm-result-card { padding:14px; } #button-motion-preview .bm-phone { border-radius:24px; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('button-motion-preview');
+  const q = selector => root.querySelector(selector);
+  const phone = q('.bm-phone'), screen = q('.bm-scroll'), input = q('textarea');
+  const prior = window.openai?.widgetState?.privateContent || {};
+  const config = { enabled:prior.enabled !== false, kind:['gallery','live','video'].includes(prior.kind) ? prior.kind : 'gallery', press:97.5, duration:180 };
+  const state = { view:'result', phase:'ready', index:0, token:0, busy:false, progress:0, target:null, message:'' };
+  const button = action => q('[data-action="'+action+'"]');
+  const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+  const pause = ms => new Promise(resolve => setTimeout(resolve,ms));
+  const live = () => config.kind === 'live' && [1,3].includes(state.index);
+  function icons() { if (globalThis.lucide) lucide.createIcons({attrs:{width:16,height:16}}); }
+  function remember() { window.openai?.setWidgetState?.({privateContent:{enabled:config.enabled,kind:config.kind},modelContent:{design:'仅优化现有页面按钮',enabled:config.enabled,content:config.kind}})?.catch(() => {}); }
+  function setLabel(action,label,iconMarkup='') { const b=button(action); b.querySelector('.bm-button-label').textContent=label; b.querySelector('.bm-button-icon').innerHTML=iconMarkup; }
+  function render() {
+    phone.dataset.phase=state.phase; phone.dataset.view=state.view;
+    phone.classList.toggle('bm-off',!config.enabled); phone.style.setProperty('--bm-press',config.press/100); phone.style.setProperty('--bm-duration',config.duration+'ms');
+    q('.bm-options select').value=config.kind; q('.bm-switch input').checked=config.enabled;
+    q('.bm-input-view').hidden=state.view!=='input'; q('.bm-result-view').hidden=state.view!=='result';
+    const step=state.view==='input'?0:state.busy||state.phase==='done'?2:1;
+    q('.bm-steps').querySelectorAll('span').forEach((s,i)=>s.classList.toggle('bm-step-active',i===step));
+    button('clear').hidden=!input.value; input.disabled=state.busy;
+    button('parse').disabled=state.busy; button('parse').classList.toggle('bm-busy',state.phase==='parsing');
+    setLabel('parse',state.phase==='parsing'?'正在解析…':'解析内容',state.phase==='parsing'?'<span class="bm-spinner" aria-hidden="true"></span>':'');
+    button('cancel').hidden=state.phase!=='parsing';
+    q('.bm-options select').disabled=state.busy;
+    ['save-one','save-all','prev','next','edit','clear'].forEach(action=>button(action).disabled=state.busy);
+    const video=config.kind==='video';
+    q('.bm-meta').textContent=video?'抖音 · 视频':'小红书 · 图集 · 5 项';
+    q('.bm-title').textContent=video?'把周末，留在山野里。':'周末的五个瞬间，想全部留下。';
+    q('.bm-gallery').hidden=video; q('.bm-live-note').hidden=config.kind!=='live';
+    q('.bm-live-note').textContent=live()?'这一项以 MP4 短视频保存到相册。':'图集中含动态图，以 MP4 格式保存。';
+    q('.bm-media-type').textContent=video?'视频封面':live()?'动态图 · MP4':'静态图片';
+    q('.bm-media-count').hidden=video; q('.bm-media-count').textContent=`${state.index+1} / 5`;
+    q('.bm-media').dataset.frame=state.index;
+    button('save-one').hidden=video;
+    setLabel('save-one',live()?'保存动态图':'保存当前图片');
+    setLabel('save-all',video?'保存视频到相册':'全部保存 · 5 项');
+    ['save-one','save-all'].forEach(action=>{button(action).classList.remove('bm-busy','bm-success');button(action).style.setProperty('--bm-progress',state.progress+'%');});
+    if(state.target && ['downloading','writing','confirmed'].includes(state.phase)) {
+      const confirmed=state.phase==='confirmed';
+      setLabel(state.target,confirmed?(state.target==='save-all'&&!video?'已保存 5 项':'已保存'):state.phase==='writing'?'写入相册…':`下载中 ${state.progress}%`,confirmed?icon('check'):'<span class="bm-spinner" aria-hidden="true"></span>');
+      button(state.target).classList.add(confirmed?'bm-success':'bm-busy');
+    }
+    q('.bm-feedback').hidden=!state.message; q('.bm-feedback').textContent=state.message;
+    q('.bm-feedback').dataset.state=['confirmed','done'].includes(state.phase)?'done':'busy';
+    q('.bm-hint').textContent=state.phase==='parsing'?'正在获取内容，可随时取消。':'识别分享文案中的链接，粘贴后点击解析。';
+    icons();
+  }
+  function markError(message) {q('.bm-input-error').hidden=!message;q('.bm-input-error').textContent=message;}
+  async function parse() {
+    if(state.busy)return;
+    if(!/https?:\/\//i.test(input.value)) {markError('请先粘贴完整分享链接。');return;}
+    markError('');const token=++state.token;state.busy=true;state.phase='parsing';render();
+    await pause(1400);if(token!==state.token)return;
+    state.busy=false;state.phase='ready';state.view='result';state.index=0;state.message='';state.target=null;render();screen.scrollTop=160;
+  }
+  async function save(action) {
+    if(state.busy)return;
+    const token=++state.token,index=state.index,isMotion=live();
+    state.busy=true;state.phase='downloading';state.target=action;state.progress=0;state.message='';render();
+    for(const progress of [18,43,72,100]) {await pause(350);if(token!==state.token)return;state.progress=progress;render();}
+    state.phase='writing';render();await pause(650);if(token!==state.token)return;
+    state.phase='confirmed';state.busy=false;
+    state.message=config.kind==='video'?'✓ 视频已保存到相册':action==='save-all'?(config.kind==='live'?'✓ 3 张图片、2 个 MP4 已保存到相册':'✓ 5 张图片已保存到相册'):`✓ 第 ${index+1} 项${isMotion?' MP4':'图片'}已保存到相册`;
+    render();await pause(1500);if(token!==state.token)return;state.phase='done';render();
+  }
+  phone.addEventListener('click',event=>{
+    const b=event.target.closest('button[data-action]');if(!b||b.disabled)return;
+    b.classList.remove('bm-tapped');void b.offsetWidth;b.classList.add('bm-tapped');setTimeout(()=>b.classList.remove('bm-tapped'),350);
+    const action=b.dataset.action;
+    if(action==='clear'){input.value='';markError('');render();input.focus();}
+    if(action==='edit'){state.token++;state.view='input';state.phase='ready';state.message='';state.target=null;render();screen.scrollTop=0;}
+    if(action==='prev'||action==='next'){state.index=(state.index+(action==='next'?1:4))%5;render();}
+    if(action==='parse')void parse();
+    if(action==='cancel'){state.token++;state.busy=false;state.phase='ready';render();}
+    if(action==='save-one'||action==='save-all')void save(action);
+    remember();
+  });
+  input.addEventListener('input',()=>{button('clear').hidden=!input.value;markError('');});
+  q('.bm-options select').addEventListener('change',event=>{config.kind=event.target.value;state.token++;state.busy=false;state.phase='ready';state.view='result';state.index=0;state.message='';state.target=null;render();screen.scrollTop=160;remember();});
+  q('.bm-switch input').addEventListener('change',event=>{config.enabled=event.target.checked;render();remember();});
+  window.addEventListener('openai:set_globals',event=>{const p=event.detail?.globals?.widgetState?.privateContent;if(!p)return;if(typeof p.enabled==='boolean')config.enabled=p.enabled;if(['gallery','live','video'].includes(p.kind)&&p.kind!==config.kind){config.kind=p.kind;state.token++;state.busy=false;state.phase='ready';state.index=0;state.target=null;state.message='';}render();});
+  render();screen.scrollTop=160;
+  if(globalThis.Tweak){const tweak=new Tweak({container:phone,onChange:()=>{render();remember();}});tweak.addSlider(config,'press',{label:'按下时尺寸',min:96,max:100,step:.5,unit:'%'});tweak.addSlider(config,'duration',{label:'按压恢复时长',min:120,max:240,step:20,unit:'ms'});}
+})();
+</script>
