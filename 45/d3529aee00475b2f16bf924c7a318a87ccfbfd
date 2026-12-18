@@ -1,0 +1,23 @@
+app/parser/providers.py
+  s_5c4583d46e212d::t_ca711840a144f6 27,32-39,68-87,162,164-168,170-171
+.env.example
+  s_5c4583d46e212d::t_f6b1d2f2c64eb7 39-41
+app/config.py
+  s_5c4583d46e212d::t_c50e749c47aa57 7,67,77-78,156
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612172125.163",
+  "base_commit_sha": "45d3529aee00475b2f16bf924c7a318a87ccfbfd",
+  "prompts": {},
+  "sessions": {
+    "s_5c4583d46e212d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a287cb-1218-73f1-a2f3-83f4080f572c",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "cuishuxiang <307292568@qq.com>"
+    }
+  }
+}
